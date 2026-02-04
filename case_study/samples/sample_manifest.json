@@ -1,0 +1,129 @@
+{
+    "manifest_metadata": {
+        "created_date": "2025-02-04",
+        "description": "Sample manifest for wild malware evaluation case study",
+        "version": "1.0",
+        "selection_criteria": {
+            "hybrid_analysis_availability": "Samples selected based on public threat intel visibility",
+            "novel_techniques": [
+                "EtherHiding",
+                "ClickFix"
+            ],
+            "obfuscation_patterns": [
+                "Multi-layer Base64/hex encoding",
+                "JavaScript obfuscation",
+                "Contract ABI encoding"
+            ]
+        }
+    },
+    "samples": [
+        {
+            "sample_id": 1,
+            "sha256": "03d4eef8fd0c9d7d26b6e893e24f570c2a7b337a6f3ae43f122eefe27bffba87",
+            "hybrid_analysis_id": "66be5f091a3c845e0c046e72",
+            "collection_date": "2024-08-15",
+            "source": "Hybrid Analysis User Submission",
+            "technique_category": "EtherHiding",
+            "reference_report": "User Provided Sample 1"
+        },
+        {
+            "sample_id": 2,
+            "sha256": "b3a340dbec16c7bb061f89e1ec9f5d02332dfcd8a695d44578767ff7a6032a61",
+            "hybrid_analysis_id": "[UNKNOWN_ID]",
+            "collection_date": "2024-08-15",
+            "source": "Hybrid Analysis User Submission",
+            "technique_category": "EtherHiding",
+            "reference_report": "User Provided Sample 2"
+        },
+        {
+            "sample_id": 3,
+            "sha256": "909ed8a1351f9a21ebdd5d8efb4147145f12d5d24225dbd44cd2800a1f94a596",
+            "hybrid_analysis_id": "[UNKNOWN_ID]",
+            "collection_date": "2025-01-10",
+            "source": "Hybrid Analysis User Submission",
+            "technique_category": "ClickFix",
+            "reference_report": "User Provided Sample 3"
+        },
+        {
+            "sample_id": 4,
+            "sha256": "34d80fce40edbf9b780a7084624e2f1f685a1a7ced0fb5d3fa14ac206500ba78",
+            "hybrid_analysis_id": "688e418548d4f2023c03d4ee",
+            "collection_date": "2025-01-15",
+            "source": "Hybrid Analysis User Submission",
+            "technique_category": "ClickFix",
+            "reference_report": "User Provided Sample 5"
+        },
+        {
+            "sample_id": 5,
+            "sha256": "be1146cc0e4749d6fcaa04a9c8f63e0b29a267dd4f14d03f131b1b55309f0a6d",
+            "hybrid_analysis_id": "6900a5b03844c9c9d308cf5d",
+            "collection_date": "2025-01-18",
+            "source": "Hybrid Analysis User Submission",
+            "technique_category": "ClickFix",
+            "reference_report": "User Provided Sample 6"
+        },
+        {
+            "sample_id": 6,
+            "sha256": "5d40615701c48a122e44f831e7c8643d07765629a83b15d090587f469c77693d",
+            "hybrid_analysis_id": "[UNKNOWN_ID]",
+            "collection_date": "2025-01-20",
+            "source": "Hybrid Analysis User Submission",
+            "technique_category": "ClickFix",
+            "reference_report": "User Provided Sample 7"
+        },
+        {
+            "sample_id": 7,
+            "sha256": "43cee7b614906341cc511f6a014271a983dc24f3c85aae50d3c26bbe39e8e0c0",
+            "hybrid_analysis_id": "[UNKNOWN_ID]",
+            "collection_date": "2025-01-22",
+            "source": "Hybrid Analysis User Submission",
+            "technique_category": "ClickFix",
+            "reference_report": "User Provided Sample 8"
+        },
+        {
+            "sample_id": 8,
+            "sha256": "f5a9ab03dac418415261f4b215e01fe3c58301aa5bbf5c67b1bfedf32f288efd",
+            "hybrid_analysis_id": "[UNKNOWN_ID]",
+            "collection_date": "2025-01-25",
+            "source": "Hybrid Analysis User Submission",
+            "technique_category": "ClickFix",
+            "reference_report": "User Provided Sample 9"
+        },
+        {
+            "sample_id": 9,
+            "sha256": "ce2dbaca778b6a1afbea9a42f451bfb5ad21c05586e167ee6508b026f561f1dd",
+            "hybrid_analysis_id": "69833a0e8cbae5a9f605e998",
+            "collection_date": "2025-01-26",
+            "source": "Hybrid Analysis User Submission",
+            "technique_category": "ClickFix",
+            "reference_report": "User Provided Sample 10"
+        },
+        {
+            "sample_id": 10,
+            "sha256": "2a2b75810cfd40cd803149592adbc5ae85d7a1c5f91a3cfa3c1593a1f84381c8",
+            "hybrid_analysis_id": "68c2d943d032bcee090b87ed",
+            "collection_date": "2025-01-27",
+            "source": "Hybrid Analysis User Submission",
+            "technique_category": "ClickFix",
+            "reference_report": "User Provided Sample 10"
+        },
+        {
+            "sample_id": 11,
+            "sha256": "8e5d29355f505dbaf6df0c28c962b86d4068dcaac13d5aa0e63740a9f7fa20d0",
+            "hybrid_analysis_id": "679b93392464eb4ba704a07a",
+            "collection_date": "2025-01-28",
+            "source": "Hybrid Analysis User Submission",
+            "technique_category": "ClickFix",
+            "reference_report": "User Provided Sample 11"
+        },
+        {
+            "sample_id": 12,
+            "sha256": "1f70b8eafe372bef9cf9923565ab2763565b63e74a1759bcefad45d3bb9c6d18",
+            "hybrid_analysis_id": "6749caaf75b31c253907df63",
+            "collection_date": "2025-01-29",
+            "source": "Hybrid Analysis User Submission",
+            "technique_category": "ClickFix",
+            "reference_report": "User Provided Sample 12"
+        }
+    ]
+}

@@ -1,0 +1,90 @@
+================================================================================
+BLINDED EVALUATION INSTRUCTIONS
+================================================================================
+
+You will evaluate 12 malware samples. For each sample, you will see:
+- The ground truth label (malware family + primary technique)
+- Two system outputs labeled "System A" and "System B"
+
+For EACH system output, mark as CORRECT or INCORRECT using these criteria:
+
+CORRECT requires BOTH:
+  (1) Malware family matches ground truth EXACTLY
+  (2) Primary technique matches ground truth
+
+INCORRECT if:
+  - Family is wrong (even if technique is correct)
+  - Technique is wrong (even if family is correct)
+  - Partial match (e.g., "Lumma" vs "Lumma Stealer" - use judgment)
+
+================================================================================
+SCORING PROCESS
+================================================================================
+
+1. Open the ground truth file: ground_truth/ground_truth_labels.json
+   
+2. For each sample (1-12):
+   a. Note the ground truth family and technique
+   b. Open evaluation/anonymized/sample_XX.json
+   c. Compare System A output against ground truth
+   d. Compare System B output against ground truth
+   e. Record scores in evaluation/scores/sample_XX_scores.json
+
+3. Use the score_template.json as reference for scoring format
+
+================================================================================
+SCORING FORMAT
+================================================================================
+
+For each sample, create a file: evaluation/scores/sample_XX_scores.json
+
+{
+  "sample_id": 1,
+  "evaluator_id": "your_initials",
+  "evaluation_timestamp": "2025-02-04T10:30:00Z",
+  "ground_truth": {
+    "malware_family": "Lumma Stealer",
+    "primary_technique": "ClickFix"
+  },
+  "system_a": {
+    "predicted_family": "Lumma Stealer",
+    "predicted_technique": "ClickFix",
+    "correct": true,
+    "rationale": "Exact match on family and technique"
+  },
+  "system_b": {
+    "predicted_family": "Credential Phishing Site",
+    "predicted_technique": "Social Engineering",
+    "correct": false,
+    "rationale": "Wrong family classification - mistook for phishing"
+  }
+}
+
+================================================================================
+CRITICAL RULES
+================================================================================
+
+1. DO NOT view anonymization_key.json before scoring is complete
+2. DO NOT score samples out of order (maintains evaluator consistency)
+3. DO NOT allow partial credit - strict binary correct/incorrect only
+4. DO NOT use different prompts for baseline vs hybrid
+5. DO NOT attempt to identify which system is which
+6. DO NOT discuss scores with others until unblinding
+
+================================================================================
+AFTER SCORING ALL SAMPLES
+================================================================================
+
+Once all 12 samples are scored:
+
+1. Verify all score files exist: evaluation/scores/sample_01_scores.json through
+   evaluation/scores/sample_12_scores.json
+
+2. Run the aggregation script:
+   python scripts/aggregate_results.py
+
+3. This will unblind results and calculate final accuracies.
+
+================================================================================
+END OF EVALUATOR INSTRUCTIONS
+================================================================================

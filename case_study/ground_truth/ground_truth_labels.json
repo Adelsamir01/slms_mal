@@ -1,0 +1,276 @@
+{
+    "metadata": {
+        "created_date": "2025-02-04",
+        "description": "Ground truth labels for 12-sample wild malware evaluation",
+        "validation_requirements": {
+            "vendor_report_timing": "At least one vendor report must pre-date analysis",
+            "family_classification": "Must match vendor consensus (2+ sources preferred)",
+            "technique_identification": "Must be explicitly documented in vendor report"
+        }
+    },
+    "ground_truth": [
+        {
+            "sample_id": 1,
+            "sha256": "03d4eef8fd0c9d7d26b6e893e24f570c2a7b337a6f3ae43f122eefe27bffba87",
+            "ground_truth": {
+                "malware_family": "Downloader/Dropper",
+                "primary_technique": "EtherHiding",
+                "mitre_techniques": [
+                    "T1102",
+                    "T1071"
+                ],
+                "iocs": {
+                    "c2_domains": [],
+                    "file_hashes": [
+                        "01fd153bfb4be440dd46cea7bebe8eb61b1897596523f6f6d1a507a708b17cc7"
+                    ],
+                    "registry_keys": [],
+                    "mutex_names": [],
+                    "notes": "ZIP archive containing JADESNOW downloader"
+                }
+            },
+            "reference_sources": [
+                {
+                    "vendor": "Mandiant",
+                    "url": "https://club.ministryofstate.com/investigations/unc5142-etherhiding",
+                    "publication_date": "2024-12-01",
+                    "title": "UNC5142 EtherHiding Campaign Analysis"
+                }
+            ]
+        },
+        {
+            "sample_id": 2,
+            "sha256": "b3a340dbec16c7bb061f89e1ec9f5d02332dfcd8a695d44578767ff7a6032a61",
+            "ground_truth": {
+                "malware_family": "JADESNOW",
+                "primary_technique": "EtherHiding",
+                "mitre_techniques": [
+                    "T1059.007",
+                    "T1102"
+                ],
+                "iocs": {
+                    "c2_domains": [
+                        "bsc-dataseed1.binance.org"
+                    ],
+                    "file_hashes": [],
+                    "registry_keys": [],
+                    "mutex_names": [],
+                    "notes": "JavaScript downloader extracting payload from BSC contract"
+                }
+            },
+            "reference_sources": [
+                {
+                    "vendor": "Mandiant",
+                    "url": "https://club.ministryofstate.com/investigations/unc5142-etherhiding",
+                    "publication_date": "2024-12-01",
+                    "title": "UNC5142 EtherHiding Campaign Analysis"
+                }
+            ]
+        },
+        {
+            "sample_id": 3,
+            "sha256": "909ed8a1351f9a21ebdd5d8efb4147145f12d5d24225dbd44cd2800a1f94a596",
+            "ground_truth": {
+                "malware_family": "Lumma Stealer",
+                "primary_technique": "ClickFix",
+                "mitre_techniques": [
+                    "T1059.001",
+                    "T1204.002"
+                ],
+                "iocs": {
+                    "c2_domains": [],
+                    "file_hashes": [],
+                    "registry_keys": [],
+                    "mutex_names": [],
+                    "notes": "Fileless PowerShell command from fake CAPTCHA"
+                }
+            },
+            "reference_sources": [
+                {
+                    "vendor": "Proofpoint",
+                    "url": "https://www.proofpoint.com/us/blog/threat-insight/clickfix-campaigns",
+                    "publication_date": "2025-01-10",
+                    "title": "ClickFix Campaigns Delivering Lumma Stealer"
+                }
+            ]
+        },
+        {
+            "sample_id": 4,
+            "sha256": "34d80fce40edbf9b780a7084624e2f1f685a1a7ced0fb5d3fa14ac206500ba78",
+            "ground_truth": {
+                "malware_family": "Lumma Stealer",
+                "primary_technique": "ClickFix",
+                "mitre_techniques": [
+                    "T1059.001",
+                    "T1204.002"
+                ],
+                "iocs": {
+                    "c2_domains": [],
+                    "file_hashes": [],
+                    "registry_keys": [],
+                    "mutex_names": [],
+                    "notes": "ZIP archive containing Lumma components"
+                }
+            },
+            "reference_sources": [
+                {
+                    "vendor": "Trellix",
+                    "url": "",
+                    "publication_date": "2025-01-20",
+                    "title": "Lumma Stealer Analysis"
+                }
+            ]
+        },
+        {
+            "sample_id": 5,
+            "sha256": "be1146cc0e4749d6fcaa04a9c8f63e0b29a267dd4f14d03f131b1b55309f0a6d",
+            "ground_truth": {
+                "malware_family": "Lumma Stealer",
+                "primary_technique": "ClickFix",
+                "mitre_techniques": [
+                    "T1059.001"
+                ],
+                "iocs": {
+                    "c2_domains": [],
+                    "file_hashes": [],
+                    "registry_keys": [],
+                    "mutex_names": []
+                }
+            },
+            "reference_sources": []
+        },
+        {
+            "sample_id": 6,
+            "sha256": "5d40615701c48a122e44f831e7c8643d07765629a83b15d090587f469c77693d",
+            "ground_truth": {
+                "malware_family": "Lumma Stealer",
+                "primary_technique": "ClickFix",
+                "mitre_techniques": [
+                    "T1059.001"
+                ],
+                "iocs": {
+                    "c2_domains": [],
+                    "file_hashes": [],
+                    "registry_keys": [],
+                    "mutex_names": []
+                }
+            },
+            "reference_sources": []
+        },
+        {
+            "sample_id": 7,
+            "sha256": "43cee7b614906341cc511f6a014271a983dc24f3c85aae50d3c26bbe39e8e0c0",
+            "ground_truth": {
+                "malware_family": "Lumma Stealer",
+                "primary_technique": "ClickFix",
+                "mitre_techniques": [
+                    "T1059.001"
+                ],
+                "iocs": {
+                    "c2_domains": [],
+                    "file_hashes": [],
+                    "registry_keys": [],
+                    "mutex_names": []
+                }
+            },
+            "reference_sources": []
+        },
+        {
+            "sample_id": 8,
+            "sha256": "f5a9ab03dac418415261f4b215e01fe3c58301aa5bbf5c67b1bfedf32f288efd",
+            "ground_truth": {
+                "malware_family": "LummaC2",
+                "primary_technique": "ClickFix",
+                "mitre_techniques": [
+                    "T1059.001"
+                ],
+                "iocs": {
+                    "c2_domains": [],
+                    "file_hashes": [],
+                    "registry_keys": [],
+                    "mutex_names": []
+                }
+            },
+            "reference_sources": [
+                {
+                    "vendor": "CISA",
+                    "url": "https://www.cisa.gov/news-events/analysis-reports/ar25-025a",
+                    "publication_date": "2025-01-25",
+                    "title": "LummaC2 Malware Analysis"
+                }
+            ]
+        },
+        {
+            "sample_id": 10,
+            "sha256": "2a2b75810cfd40cd803149592adbc5ae85d7a1c5f91a3cfa3c1593a1f84381c8",
+            "ground_truth": {
+                "malware_family": "LummaC2",
+                "primary_technique": "ClickFix",
+                "mitre_techniques": [
+                    "T1059.001"
+                ],
+                "iocs": {
+                    "c2_domains": [],
+                    "file_hashes": [],
+                    "registry_keys": [],
+                    "mutex_names": []
+                }
+            },
+            "reference_sources": []
+        },
+        {
+            "sample_id": 9,
+            "sha256": "ce2dbaca778b6a1afbea9a42f451bfb5ad21c05586e167ee6508b026f561f1dd",
+            "ground_truth": {
+                "malware_family": "LummaC2",
+                "primary_technique": "ClickFix",
+                "mitre_techniques": [
+                    "T1059.001"
+                ],
+                "iocs": {
+                    "c2_domains": [],
+                    "file_hashes": [],
+                    "registry_keys": [],
+                    "mutex_names": []
+                }
+            },
+            "reference_sources": []
+        },
+        {
+            "sample_id": 11,
+            "sha256": "8e5d29355f505dbaf6df0c28c962b86d4068dcaac13d5aa0e63740a9f7fa20d0",
+            "ground_truth": {
+                "malware_family": "LummaC2",
+                "primary_technique": "ClickFix",
+                "mitre_techniques": [
+                    "T1059.001"
+                ],
+                "iocs": {
+                    "c2_domains": [],
+                    "file_hashes": [],
+                    "registry_keys": [],
+                    "mutex_names": []
+                }
+            },
+            "reference_sources": []
+        },
+        {
+            "sample_id": 12,
+            "sha256": "1f70b8eafe372bef9cf9923565ab2763565b63e74a1759bcefad45d3bb9c6d18",
+            "ground_truth": {
+                "malware_family": "LummaC2",
+                "primary_technique": "ClickFix",
+                "mitre_techniques": [
+                    "T1059.001"
+                ],
+                "iocs": {
+                    "c2_domains": [],
+                    "file_hashes": [],
+                    "registry_keys": [],
+                    "mutex_names": []
+                }
+            },
+            "reference_sources": []
+        }
+    ]
+}

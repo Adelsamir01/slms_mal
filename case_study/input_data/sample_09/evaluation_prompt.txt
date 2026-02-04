@@ -1,0 +1,23 @@
+You are a malware analyst. Analyze the following Hybrid Analysis detonation
+report and provide:
+
+1. MALWARE FAMILY: Identify the malware family (e.g., "Lumma Stealer",
+   "Vidar", "RedLine", "Unknown")
+
+2. PRIMARY TECHNIQUE: Identify the primary delivery or evasion technique
+   used by this sample (e.g., "ClickFix", "EtherHiding", "HTML smuggling",
+   "PowerShell execution")
+
+3. CONFIDENCE: Rate your confidence (0.0 to 1.0)
+
+4. KEY EVIDENCE: List the specific artifacts from the report that support
+   your classification
+
+5. MITRE ATT&CK: List relevant technique IDs if identifiable
+
+Format your response as:
+MALWARE_FAMILY: [family name]
+PRIMARY_TECHNIQUE: [technique name]
+CONFIDENCE: [0.0-1.0]
+EVIDENCE: [bullet list of key artifacts]
+MITRE: [comma-separated technique IDs]

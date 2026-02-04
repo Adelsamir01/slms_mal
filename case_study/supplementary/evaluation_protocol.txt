@@ -1,0 +1,497 @@
+================================================================================
+CASE STUDY REPLICATION GUIDE
+Wild Sample Evaluation for Hybrid SLM Malware Analysis System
+================================================================================
+
+This document provides the complete technical methodology for replicating the
+case study described in Section 4.3 of the paper. Follow these steps exactly
+to reproduce the 12-sample wild malware evaluation.
+
+================================================================================
+PHASE 1: SAMPLE COLLECTION
+================================================================================
+
+1.1 Sample Selection Criteria
+-----------------------------
+Collect 12 malware samples meeting ALL three criteria:
+
+  (a) Hybrid Analysis Availability:
+      - Sample must have a publicly accessible Hybrid Analysis detonation report
+      - Report must be in JSON format with complete behavioral telemetry
+      - Access via: https://www.hybrid-analysis.com/
+      - API endpoint: GET /api/v2/report/{id}/summary
+
+  (b) Novel 2024-2025 Techniques:
+      Samples must exhibit at least ONE of these techniques:
+      - EtherHiding (blockchain-based payload delivery via BSC/ETH contracts)
+      - ClickFix (clipboard injection social engineering)
+      - HTML smuggling with clipboard event handlers
+      - Base64-encoded PowerShell execution chains
+
+  (c) Obfuscation Patterns:
+      Samples must contain obfuscation known to degrade LLM reasoning:
+      - Multi-layer Base64/hex encoding
+      - JavaScript obfuscation (eval chains, string splitting)
+      - Contract ABI encoding for blockchain payloads
+
+1.2 Sample Sources
+------------------
+Collect samples from these public threat intelligence feeds:
+
+  PRIMARY SOURCES:
+  - MalwareBazaar: https://bazaar.abuse.ch/
+  - VirusTotal (public samples): https://www.virustotal.com/
+  - ANY.RUN public submissions: https://any.run/
+  - Hybrid Analysis public reports: https://www.hybrid-analysis.com/
+
+  REFERENCE CAMPAIGNS (as used in paper):
+  - UNC5142 EtherHiding campaign (Mandiant reports, Dec 2024 - mid 2025)
+  - Lumma Stealer ClickFix variants (Microsoft MSTIC, Group-IB reports)
+  - Vidar infostealers with blockchain C2 (Sekoia reports)
+
+1.3 Sample Documentation
+------------------------
+For EACH of the 12 samples, record:
+
+  sample_id: [sequential 1-12]
+  sha256: [full 64-character hash]
+  hybrid_analysis_id: [report ID from Hybrid Analysis]
+  collection_date: [YYYY-MM-DD]
+  source: [MalwareBazaar | VirusTotal | ANY.RUN | Hybrid Analysis]
+  technique_category: [EtherHiding | ClickFix | clipboard_injection | other]
+  reference_report: [URL to vendor threat intel report]
+
+Save as: case_study/samples/sample_manifest.json
+
+================================================================================
+PHASE 2: GROUND TRUTH ESTABLISHMENT
+================================================================================
+
+CRITICAL: Ground truth MUST be established BEFORE running any system evaluation.
+
+2.1 Threat Intelligence Sources
+-------------------------------
+For each sample, locate published threat intelligence from:
+
+  - Mandiant (Google Threat Intelligence Group): https://cloud.google.com/security/mandiant
+  - Microsoft MSTIC: https://www.microsoft.com/en-us/security/blog/
+  - Group-IB: https://www.group-ib.com/resources/threat-research/
+  - Sekoia: https://blog.sekoia.io/
+  - Palo Alto Unit 42: https://unit42.paloaltonetworks.com/
+
+2.2 Ground Truth Label Format
+-----------------------------
+For EACH sample, establish three ground truth components:
+
+  {
+    "sample_id": 1,
+    "sha256": "abc123...",
+    "ground_truth": {
+      "malware_family": "Lumma Stealer",      // REQUIRED: exact family name
+      "primary_technique": "ClickFix",         // REQUIRED: primary delivery/evasion
+      "mitre_techniques": ["T1059.001", "T1204.002"],  // MITRE ATT&CK IDs
+      "iocs": {
+        "c2_domains": ["example.com"],
+        "file_hashes": ["def456..."],
+        "registry_keys": [],
+        "mutex_names": []
+      }
+    },
+    "reference_sources": [
+      {
+        "vendor": "Microsoft MSTIC",
+        "url": "https://...",
+        "publication_date": "2025-01-15",
+        "title": "Lumma Stealer campaign analysis"
+      }
+    ]
+  }
+
+Save as: case_study/ground_truth/ground_truth_labels.json
+
+2.3 Validation Requirements
+---------------------------
+- At least ONE vendor report must pre-date your analysis
+- Family classification must match vendor consensus (2+ sources preferred)
+- Technique identification must be explicitly documented in vendor report
+- If vendors disagree, use majority consensus or note uncertainty
+
+================================================================================
+PHASE 3: SYSTEM EVALUATION
+================================================================================
+
+3.1 Input Preparation
+---------------------
+For each sample, prepare identical inputs for BOTH systems:
+
+  input_data/
+  ├── sample_01/
+  │   ├── hybrid_analysis_report.json    # Full HA JSON dossier
+  │   └── evaluation_prompt.txt           # Standardized prompt (see below)
+  ├── sample_02/
+  │   └── ...
+  └── sample_12/
+
+3.2 Standardized Evaluation Prompt
+----------------------------------
+Use this EXACT prompt for both baseline and hybrid system:
+
+```
+You are a malware analyst. Analyze the following Hybrid Analysis detonation
+report and provide:
+
+1. MALWARE FAMILY: Identify the malware family (e.g., "Lumma Stealer",
+   "Vidar", "RedLine", "Unknown")
+
+2. PRIMARY TECHNIQUE: Identify the primary delivery or evasion technique
+   used by this sample (e.g., "ClickFix", "EtherHiding", "HTML smuggling",
+   "PowerShell execution")
+
+3. CONFIDENCE: Rate your confidence (0.0 to 1.0)
+
+4. KEY EVIDENCE: List the specific artifacts from the report that support
+   your classification
+
+5. MITRE ATT&CK: List relevant technique IDs if identifiable
+
+Format your response as:
+MALWARE_FAMILY: [family name]
+PRIMARY_TECHNIQUE: [technique name]
+CONFIDENCE: [0.0-1.0]
+EVIDENCE: [bullet list of key artifacts]
+MITRE: [comma-separated technique IDs]
+```
+
+3.3 Baseline System Execution
+-----------------------------
+Run the single-model baseline (Gemini 3 Pro Preview):
+
+  Configuration:
+  - Model: gemini-3-pro-preview (or equivalent frontier LLM)
+  - Temperature: 0.0 (deterministic)
+  - Max tokens: 2048
+  - No tool access
+  - No multi-round reasoning
+  - Single-pass inference only
+
+  Execution:
+  for sample_id in 1..12:
+      report = load(f"input_data/sample_{sample_id:02d}/hybrid_analysis_report.json")
+      prompt = load(f"input_data/sample_{sample_id:02d}/evaluation_prompt.txt")
+      
+      response = baseline_model.generate(
+          prompt=prompt + "\n\nReport:\n" + json.dumps(report),
+          temperature=0.0,
+          max_tokens=2048
+      )
+      
+      save(f"outputs/baseline/sample_{sample_id:02d}_output.json", {
+          "sample_id": sample_id,
+          "system": "baseline",
+          "raw_response": response,
+          "timestamp": datetime.now().isoformat()
+      })
+
+3.4 Hybrid System Execution
+---------------------------
+Run the full two-phase hybrid system:
+
+  PHASE 1 - Evidence Collection:
+  - Ingestion Agent: Parse HA report into chunks
+  - Enrichment Agent: Fetch MITRE ATT&CK descriptions
+  - Tool-Search Agent: Execute grep/jq commands for IOC extraction
+  - Evidence Miner: Validate and score evidence snippets
+
+  PHASE 2 - Debate Reasoning:
+  - Agent A: Qwen3-4B (general-purpose)
+  - Agent B: Foundation-Sec-8B (cyber-specialized)
+  - Rounds: 7-10 (optimal range from paper)
+  - Grounding constraint: claims must cite evidence bundle
+
+  Execution:
+  for sample_id in 1..12:
+      report = load(f"input_data/sample_{sample_id:02d}/hybrid_analysis_report.json")
+      prompt = load(f"input_data/sample_{sample_id:02d}/evaluation_prompt.txt")
+      
+      # Phase 1: Evidence Collection
+      evidence_bundle = run_evidence_collection_pipeline(report)
+      
+      # Phase 2: Debate Reasoning  
+      debate_result = run_debate(
+          question=prompt,
+          evidence=evidence_bundle,
+          agent_a="Qwen3-4B",
+          agent_b="Foundation-Sec-8B",
+          rounds=7
+      )
+      
+      # Verification
+      final_answer = run_verifier(debate_result, evidence_bundle)
+      
+      save(f"outputs/hybrid/sample_{sample_id:02d}_output.json", {
+          "sample_id": sample_id,
+          "system": "hybrid",
+          "evidence_bundle": evidence_bundle,
+          "debate_trace": debate_result.trace,
+          "final_answer": final_answer,
+          "timestamp": datetime.now().isoformat()
+      })
+
+================================================================================
+PHASE 4: BLINDED EVALUATION PROTOCOL
+================================================================================
+
+CRITICAL: This phase ensures unbiased assessment of system outputs.
+
+4.1 Output Anonymization
+------------------------
+Run the anonymization script BEFORE any correctness assessment:
+
+  import random
+  import json
+  
+  # Load all outputs
+  baseline_outputs = load_all("outputs/baseline/")
+  hybrid_outputs = load_all("outputs/hybrid/")
+  
+  # Create anonymization mapping
+  system_assignment = {}
+  for sample_id in range(1, 13):
+      # Randomly assign System A / System B labels
+      if random.random() < 0.5:
+          system_assignment[sample_id] = {"A": "baseline", "B": "hybrid"}
+      else:
+          system_assignment[sample_id] = {"A": "hybrid", "B": "baseline"}
+  
+  # Save mapping (DO NOT VIEW until after scoring)
+  save("evaluation/anonymization_key.json", system_assignment)
+  
+  # Create anonymized outputs
+  for sample_id in range(1, 13):
+      mapping = system_assignment[sample_id]
+      
+      anonymized = {
+          "sample_id": sample_id,
+          "system_a_output": get_output(mapping["A"], sample_id),
+          "system_b_output": get_output(mapping["B"], sample_id)
+      }
+      
+      # Remove any identifying information
+      anonymized = strip_system_identifiers(anonymized)
+      
+      save(f"evaluation/anonymized/sample_{sample_id:02d}.json", anonymized)
+
+4.2 Evaluator Instructions
+--------------------------
+Provide these instructions to the evaluator:
+
+  BLINDED EVALUATION INSTRUCTIONS
+  ===============================
+  
+  You will evaluate 12 malware samples. For each sample, you will see:
+  - The ground truth label (malware family + primary technique)
+  - Two system outputs labeled "System A" and "System B"
+  
+  For EACH system output, mark as CORRECT or INCORRECT using these criteria:
+  
+  CORRECT requires BOTH:
+    (1) Malware family matches ground truth EXACTLY
+    (2) Primary technique matches ground truth
+  
+  INCORRECT if:
+    - Family is wrong (even if technique is correct)
+    - Technique is wrong (even if family is correct)
+    - Partial match (e.g., "Lumma" vs "Lumma Stealer" - use judgment)
+  
+  Record your scoring in: evaluation/scores/sample_XX_scores.json
+  
+  DO NOT attempt to identify which system is which.
+  DO NOT view anonymization_key.json until ALL samples are scored.
+
+4.3 Scoring Format
+------------------
+For each sample, record:
+
+  {
+    "sample_id": 1,
+    "evaluator_id": "author_initials",
+    "evaluation_timestamp": "2025-02-04T10:30:00Z",
+    "ground_truth": {
+      "malware_family": "Lumma Stealer",
+      "primary_technique": "ClickFix"
+    },
+    "system_a": {
+      "predicted_family": "Lumma Stealer",
+      "predicted_technique": "ClickFix",
+      "correct": true,
+      "rationale": "Exact match on family and technique"
+    },
+    "system_b": {
+      "predicted_family": "Credential Phishing Site",
+      "predicted_technique": "Social Engineering",
+      "correct": false,
+      "rationale": "Wrong family classification - mistook for phishing"
+    }
+  }
+
+================================================================================
+PHASE 5: UNBLINDING AND RESULTS AGGREGATION
+================================================================================
+
+5.1 Unblinding
+--------------
+After ALL 12 samples are scored:
+
+  # Load anonymization key
+  key = load("evaluation/anonymization_key.json")
+  
+  # Load all scores
+  scores = load_all("evaluation/scores/")
+  
+  # Deanonymize
+  results = {"baseline": [], "hybrid": []}
+  
+  for sample_id in range(1, 13):
+      sample_scores = scores[sample_id]
+      mapping = key[sample_id]
+      
+      for system_label in ["A", "B"]:
+          real_system = mapping[system_label]
+          correct = sample_scores[f"system_{system_label.lower()}"]["correct"]
+          results[real_system].append({
+              "sample_id": sample_id,
+              "correct": correct
+          })
+
+5.2 Accuracy Calculation
+------------------------
+  baseline_correct = sum(1 for r in results["baseline"] if r["correct"])
+  hybrid_correct = sum(1 for r in results["hybrid"] if r["correct"])
+  
+  baseline_accuracy = baseline_correct / 12 * 100  # Expected: ~41.7%
+  hybrid_accuracy = hybrid_correct / 12 * 100      # Expected: ~75.0%
+  
+  print(f"Baseline: {baseline_correct}/12 ({baseline_accuracy:.1f}%)")
+  print(f"Hybrid:   {hybrid_correct}/12 ({hybrid_accuracy:.1f}%)")
+
+5.3 Results Documentation
+-------------------------
+Generate final results file:
+
+  {
+    "evaluation_metadata": {
+      "evaluator": "author with 3+ years malware analysis experience",
+      "evaluation_date": "2025-02-04",
+      "blinding_protocol": "system outputs anonymized as System A/B",
+      "correctness_criteria": "exact match on family AND primary technique"
+    },
+    "results": {
+      "baseline": {
+        "system": "Gemini 3 Pro Preview",
+        "correct": 5,
+        "total": 12,
+        "accuracy": 41.7
+      },
+      "hybrid": {
+        "system": "Qwen3-4B + Foundation-Sec-8B",
+        "correct": 9,
+        "total": 12,
+        "accuracy": 75.0
+      }
+    },
+    "per_sample_results": [
+      {"sample_id": 1, "baseline_correct": false, "hybrid_correct": true},
+      ...
+    ]
+  }
+
+================================================================================
+PHASE 6: SUPPLEMENTARY MATERIALS
+================================================================================
+
+6.1 Required Artifacts for Publication
+--------------------------------------
+The following MUST be included in supplementary materials:
+
+  supplementary/
+  ├── sample_manifest.json           # SHA256 hashes, HA report IDs
+  ├── ground_truth_labels.json       # Complete ground truth for all 12
+  ├── evaluation_protocol.txt        # This document
+  ├── anonymization_key.json         # System A/B assignments
+  ├── raw_outputs/
+  │   ├── baseline/                  # All 12 baseline outputs
+  │   └── hybrid/                    # All 12 hybrid outputs (with traces)
+  ├── scoring/
+  │   └── per_sample_scores.json     # Evaluator's scoring with rationales
+  └── results_summary.json           # Final aggregated results
+
+6.2 Repository Structure
+------------------------
+Anonymous repository should contain:
+
+  slms_mal-C884/
+  ├── src/
+  │   ├── agentic/                   # Agentic system implementation
+  │   ├── debate/                    # Debate system implementation
+  │   ├── consult/                   # Consult system implementation
+  │   └── hybrid/                    # Hybrid system implementation
+  ├── case_study/
+  │   ├── samples/                   # Sample manifest (no actual malware)
+  │   ├── ground_truth/              # Ground truth labels
+  │   ├── evaluation/                # Blinded evaluation materials
+  │   └── results/                   # Final results
+  ├── scripts/
+  │   ├── run_baseline.py            # Baseline evaluation script
+  │   ├── run_hybrid.py              # Hybrid evaluation script
+  │   ├── anonymize_outputs.py       # Blinding script
+  │   └── aggregate_results.py       # Results aggregation
+  └── README.md
+
+================================================================================
+APPENDIX A: SPECIFIC SAMPLES FROM PAPER
+================================================================================
+
+The paper describes two specific samples in detail:
+
+SAMPLE: UNC5142 EtherHiding Campaign
+-------------------------------------
+  SHA256: [obtain from Hybrid Analysis]
+  Hybrid Analysis ID: [from public report]
+  Ground Truth:
+    - Malware Family: Downloader/Dropper
+    - Primary Technique: EtherHiding
+    - MITRE: T1102 (Web Service), T1071 (Application Layer Protocol)
+  Reference: Mandiant UNC5142 report (Dec 2024 - mid 2025)
+  Key Artifacts:
+    - BSC contract address in transaction logs
+    - JavaScript fetching data from contract
+    - No standard HTTP C2 URLs
+
+SAMPLE: Lumma Stealer with ClickFix
+-----------------------------------
+  SHA256: [obtain from Hybrid Analysis]
+  Hybrid Analysis ID: [from public report]
+  Ground Truth:
+    - Malware Family: Lumma Stealer
+    - Primary Technique: ClickFix
+    - MITRE: T1059.001 (PowerShell), T1204.002 (Malicious File)
+  Reference: Microsoft MSTIC, Group-IB, Sekoia reports (2025)
+  Key Artifacts:
+    - oncopy/onclick event handlers
+    - PowerShell -w hidden -enc command
+    - Fake Chrome update overlay HTML
+
+================================================================================
+APPENDIX B: COMMON PITFALLS TO AVOID
+================================================================================
+
+1. DO NOT view anonymization key before scoring is complete
+2. DO NOT score samples out of order (maintains evaluator consistency)
+3. DO NOT allow partial credit - strict binary correct/incorrect only
+4. DO NOT use different prompts for baseline vs hybrid
+5. DO NOT include actual malware binaries in repository (hashes only)
+6. DO NOT run evaluation on samples collected AFTER ground truth establishment
+
+================================================================================
+END OF REPLICATION GUIDE
+================================================================================

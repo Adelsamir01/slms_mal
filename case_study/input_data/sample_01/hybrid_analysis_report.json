@@ -1,0 +1,4 @@
+{
+    "USAGE": "Download the JSON report from https://hybrid-analysis.com/sample/03d4eef8fd0c9d7d26b6e893e24f570c2a7b337a6f3ae43f122eefe27bffba87/66be5f091a3c845e0c046e72 and paste it here.",
+    "NOTE": "Ensure you get the 'compact' or 'summary' JSON format which includes behavioral event data."
+}

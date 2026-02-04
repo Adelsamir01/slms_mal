@@ -1,0 +1,21 @@
+{
+    "sample_id": 1,
+    "evaluator_id": "",
+    "evaluation_timestamp": "",
+    "ground_truth": {
+        "malware_family": "",
+        "primary_technique": ""
+    },
+    "system_a": {
+        "predicted_family": "",
+        "predicted_technique": "",
+        "correct": false,
+        "rationale": ""
+    },
+    "system_b": {
+        "predicted_family": "",
+        "predicted_technique": "",
+        "correct": false,
+        "rationale": ""
+    }
+}
