@@ -1,0 +1,18 @@
+# Core
+torch>=2.0.0
+transformers>=4.36.0
+accelerate>=0.25.0
+
+# Config and data
+pyyaml>=6.0
+
+# MITRE / HTTP
+requests>=2.28.0
+
+# Evaluation and plotting
+numpy>=1.24.0
+pandas>=2.0.0
+matplotlib>=3.7.0
+
+# Optional: faster inference
+# vllm>=0.2.0

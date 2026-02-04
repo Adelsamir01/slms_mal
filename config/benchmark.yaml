@@ -1,0 +1,6 @@
+# Paths relative to slms_mal or set PURPLE_LLAMA_PATH env
+# Benchmark data: PurpleLlama/CybersecurityBenchmarks/datasets/crwd_meta/malware_analysis/
+num_easy: 451
+num_medium: 136
+num_hard: 22
+num_total: 609

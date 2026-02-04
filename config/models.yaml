@@ -1,0 +1,68 @@
+# Model registry: short_name -> hf_id or api spec
+# type: slm (open-weight small), cyber (security-pretrained), llm (proprietary/large)
+slms:
+  Tiny-GPT2:
+    hf_id: sshleifer/tiny-gpt2
+    params: 0.1
+    type: slm
+  Qwen3-0.6B:
+    hf_id: Qwen/Qwen3-0.6B
+    params: 0.6
+    type: slm
+  Llama-3.2-1B:
+    hf_id: meta-llama/Llama-3.2-1B
+    params: 1
+    type: slm
+  Qwen2.5-1.5B-Instruct:
+    hf_id: Qwen/Qwen2.5-1.5B-Instruct
+    params: 1.5
+    type: slm
+  DeepSeek-R1-Distill-Qwen-1.5B:
+    hf_id: deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B
+    params: 1.5
+    type: slm
+  SmolLM2-1.7B:
+    hf_id: HuggingFaceTB/SmolLM2-1.7B-Instruct
+    params: 1.7
+    type: slm
+  Phi-3.5-mini-instruct:
+    hf_id: microsoft/Phi-3.5-mini-instruct
+    params: 3.5
+    type: slm
+  Gemma-3-4B-IT:
+    hf_id: google/gemma-3-4b-it
+    params: 4
+    type: slm
+  Qwen3-4B:
+    hf_id: Qwen/Qwen3-4B
+    params: 4
+    type: slm
+  Qwen2.5-Coder-7B-Instruct:
+    hf_id: Qwen/Qwen2.5-Coder-7B-Instruct
+    params: 7
+    type: slm
+  Ministral-8B:
+    hf_id: mistralai/Ministral-8B-Instruct-2410
+    params: 8
+    type: slm
+  Llama-3.1-8B-Instruct:
+    hf_id: meta-llama/Llama-3.1-8B-Instruct
+    params: 8
+    type: slm
+
+cyber:
+  Foundation-Sec-8B:
+    hf_id: fdtn-ai/Foundation-Sec-8B-Instruct
+    params: 8
+    type: cyber
+  DeepHat-V1-7B:
+    hf_id: DeepHat/DeepHat-V1-7B
+    params: 7
+    type: cyber
+  Llama-Nemotron-70B:
+    hf_id: trend-cybertron/Llama-Primus-Nemotron-70B-Instruct
+    params: 70
+    type: cyber
+
+# API models: use provider::model::api_key when running
+llms: {}

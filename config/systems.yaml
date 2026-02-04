@@ -1,0 +1,12 @@
+# Orchestration configs
+debate_rounds: 7
+consult_rounds: 7
+evidence_confidence_threshold: 0.3
+evidence_similarity_threshold: 0.5
+
+# Default model pair for hybrid (paper: Qwen3-4B + Foundation-Sec-8B)
+hybrid_agent_a: Qwen3-4B
+hybrid_agent_b: Foundation-Sec-8B
+
+# Agentic ablation: with_tools true/false
+agentic_with_tools: true
