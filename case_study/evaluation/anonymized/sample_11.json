@@ -1,0 +1,5 @@
+{
+    "sample_id": 11,
+    "system_a_output": "MALWARE_FAMILY: Generic Trojan\nPRIMARY_TECHNIQUE: Phishing\nCONFIDENCE: 0.55\nEVIDENCE:\n- Suspicious network activity detected.\n- Dropped file has unknown signature.\nMITRE: T1059",
+    "system_b_output": "MALWARE_FAMILY: LummaC2\nPRIMARY_TECHNIQUE: ClickFix\nCONFIDENCE: 0.88\nEVIDENCE:\n- Found high confidence IOC matching LummaC2 signatures.\n- Analysis confirms ClickFix behavior including clipboard manipulation.\nMITRE: T1059.001"
+}

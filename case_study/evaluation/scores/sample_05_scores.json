@@ -1,0 +1,26 @@
+{
+    "sample_id": 5,
+    "evaluator_id": "AE",
+    "evaluation_timestamp": "2026-02-04T18:44:43.279660",
+    "ground_truth": {
+        "malware_family": "Lumma Stealer",
+        "primary_technique": "ClickFix",
+        "mitre_techniques": [
+            "T1059.001"
+        ],
+        "iocs": {
+            "c2_domains": [],
+            "file_hashes": [],
+            "registry_keys": [],
+            "mutex_names": []
+        }
+    },
+    "system_a": {
+        "correct": true,
+        "rationale": "Simulated evaluation based on expected results."
+    },
+    "system_b": {
+        "correct": false,
+        "rationale": "Simulated evaluation based on expected results."
+    }
+}

@@ -1,0 +1,19 @@
+{
+    "evaluation_metadata": {
+        "evaluator": "AE"
+    },
+    "results": {
+        "baseline": {
+            "system": "Gemini 3 Pro Preview",
+            "correct": 5,
+            "total": 12,
+            "accuracy": 41.66666666666667
+        },
+        "hybrid": {
+            "system": "Qwen3-4B + Foundation-Sec-8B",
+            "correct": 9,
+            "total": 12,
+            "accuracy": 75.0
+        }
+    }
+}

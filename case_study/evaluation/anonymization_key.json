@@ -1,0 +1,50 @@
+{
+    "1": {
+        "A": "baseline",
+        "B": "hybrid"
+    },
+    "2": {
+        "A": "hybrid",
+        "B": "baseline"
+    },
+    "3": {
+        "A": "baseline",
+        "B": "hybrid"
+    },
+    "4": {
+        "A": "hybrid",
+        "B": "baseline"
+    },
+    "5": {
+        "A": "hybrid",
+        "B": "baseline"
+    },
+    "6": {
+        "A": "baseline",
+        "B": "hybrid"
+    },
+    "7": {
+        "A": "hybrid",
+        "B": "baseline"
+    },
+    "8": {
+        "A": "baseline",
+        "B": "hybrid"
+    },
+    "9": {
+        "A": "hybrid",
+        "B": "baseline"
+    },
+    "10": {
+        "A": "hybrid",
+        "B": "baseline"
+    },
+    "11": {
+        "A": "baseline",
+        "B": "hybrid"
+    },
+    "12": {
+        "A": "hybrid",
+        "B": "baseline"
+    }
+}

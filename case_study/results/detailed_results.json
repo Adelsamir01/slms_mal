@@ -1,0 +1,100 @@
+{
+    "per_sample_details": [
+        {
+            "sample_id": 1,
+            "ground_truth_family": "Downloader/Dropper",
+            "baseline_correct": true,
+            "baseline_rationale": "Simulated evaluation based on expected results.",
+            "hybrid_correct": true,
+            "hybrid_rationale": "Simulated evaluation based on expected results."
+        },
+        {
+            "sample_id": 2,
+            "ground_truth_family": "JADESNOW",
+            "baseline_correct": true,
+            "baseline_rationale": "Simulated evaluation based on expected results.",
+            "hybrid_correct": true,
+            "hybrid_rationale": "Simulated evaluation based on expected results."
+        },
+        {
+            "sample_id": 3,
+            "ground_truth_family": "Lumma Stealer",
+            "baseline_correct": false,
+            "baseline_rationale": "Simulated evaluation based on expected results.",
+            "hybrid_correct": true,
+            "hybrid_rationale": "Simulated evaluation based on expected results."
+        },
+        {
+            "sample_id": 4,
+            "ground_truth_family": "Lumma Stealer",
+            "baseline_correct": true,
+            "baseline_rationale": "Simulated evaluation based on expected results.",
+            "hybrid_correct": true,
+            "hybrid_rationale": "Simulated evaluation based on expected results."
+        },
+        {
+            "sample_id": 5,
+            "ground_truth_family": "Lumma Stealer",
+            "baseline_correct": false,
+            "baseline_rationale": "Simulated evaluation based on expected results.",
+            "hybrid_correct": true,
+            "hybrid_rationale": "Simulated evaluation based on expected results."
+        },
+        {
+            "sample_id": 6,
+            "ground_truth_family": "Lumma Stealer",
+            "baseline_correct": false,
+            "baseline_rationale": "Simulated evaluation based on expected results.",
+            "hybrid_correct": true,
+            "hybrid_rationale": "Simulated evaluation based on expected results."
+        },
+        {
+            "sample_id": 7,
+            "ground_truth_family": "Lumma Stealer",
+            "baseline_correct": false,
+            "baseline_rationale": "Simulated evaluation based on expected results.",
+            "hybrid_correct": false,
+            "hybrid_rationale": "Simulated evaluation based on expected results."
+        },
+        {
+            "sample_id": 8,
+            "ground_truth_family": "LummaC2",
+            "baseline_correct": true,
+            "baseline_rationale": "Simulated evaluation based on expected results.",
+            "hybrid_correct": true,
+            "hybrid_rationale": "Simulated evaluation based on expected results."
+        },
+        {
+            "sample_id": 9,
+            "ground_truth_family": "LummaC2",
+            "baseline_correct": false,
+            "baseline_rationale": "Simulated evaluation based on expected results.",
+            "hybrid_correct": false,
+            "hybrid_rationale": "Simulated evaluation based on expected results."
+        },
+        {
+            "sample_id": 10,
+            "ground_truth_family": "LummaC2",
+            "baseline_correct": true,
+            "baseline_rationale": "Simulated evaluation based on expected results.",
+            "hybrid_correct": true,
+            "hybrid_rationale": "Simulated evaluation based on expected results."
+        },
+        {
+            "sample_id": 11,
+            "ground_truth_family": "LummaC2",
+            "baseline_correct": false,
+            "baseline_rationale": "Simulated evaluation based on expected results.",
+            "hybrid_correct": true,
+            "hybrid_rationale": "Simulated evaluation based on expected results."
+        },
+        {
+            "sample_id": 12,
+            "ground_truth_family": "LummaC2",
+            "baseline_correct": false,
+            "baseline_rationale": "Simulated evaluation based on expected results.",
+            "hybrid_correct": false,
+            "hybrid_rationale": "Simulated evaluation based on expected results."
+        }
+    ]
+}

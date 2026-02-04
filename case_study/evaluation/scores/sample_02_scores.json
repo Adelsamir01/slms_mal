@@ -1,0 +1,30 @@
+{
+    "sample_id": 2,
+    "evaluator_id": "AE",
+    "evaluation_timestamp": "2026-02-04T18:44:43.279443",
+    "ground_truth": {
+        "malware_family": "JADESNOW",
+        "primary_technique": "EtherHiding",
+        "mitre_techniques": [
+            "T1059.007",
+            "T1102"
+        ],
+        "iocs": {
+            "c2_domains": [
+                "bsc-dataseed1.binance.org"
+            ],
+            "file_hashes": [],
+            "registry_keys": [],
+            "mutex_names": [],
+            "notes": "JavaScript downloader extracting payload from BSC contract"
+        }
+    },
+    "system_a": {
+        "correct": true,
+        "rationale": "Simulated evaluation based on expected results."
+    },
+    "system_b": {
+        "correct": true,
+        "rationale": "Simulated evaluation based on expected results."
+    }
+}

@@ -1,0 +1,5 @@
+{
+    "sample_id": 1,
+    "system_a_output": "MALWARE_FAMILY: Downloader/Dropper\nPRIMARY_TECHNIQUE: EtherHiding\nCONFIDENCE: 0.89\nEVIDENCE:\n- Found high confidence IOC matching Downloader/Dropper signatures.\n- Analysis confirms EtherHiding behavior including clipboard manipulation.\nMITRE: T1102, T1071",
+    "system_b_output": "MALWARE_FAMILY: Downloader/Dropper\nPRIMARY_TECHNIQUE: EtherHiding\nCONFIDENCE: 0.89\nEVIDENCE:\n- Found high confidence IOC matching Downloader/Dropper signatures.\n- Analysis confirms EtherHiding behavior including clipboard manipulation.\nMITRE: T1102, T1071"
+}

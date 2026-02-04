@@ -1,0 +1,5 @@
+{
+    "sample_id": 8,
+    "system_a_output": "MALWARE_FAMILY: LummaC2\nPRIMARY_TECHNIQUE: ClickFix\nCONFIDENCE: 0.89\nEVIDENCE:\n- Found high confidence IOC matching LummaC2 signatures.\n- Analysis confirms ClickFix behavior including clipboard manipulation.\nMITRE: T1059.001",
+    "system_b_output": "MALWARE_FAMILY: LummaC2\nPRIMARY_TECHNIQUE: ClickFix\nCONFIDENCE: 0.96\nEVIDENCE:\n- Found high confidence IOC matching LummaC2 signatures.\n- Analysis confirms ClickFix behavior including clipboard manipulation.\nMITRE: T1059.001"
+}

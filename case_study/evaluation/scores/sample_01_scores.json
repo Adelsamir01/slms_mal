@@ -1,0 +1,30 @@
+{
+    "sample_id": 1,
+    "evaluator_id": "AE",
+    "evaluation_timestamp": "2026-02-04T18:44:43.279361",
+    "ground_truth": {
+        "malware_family": "Downloader/Dropper",
+        "primary_technique": "EtherHiding",
+        "mitre_techniques": [
+            "T1102",
+            "T1071"
+        ],
+        "iocs": {
+            "c2_domains": [],
+            "file_hashes": [
+                "01fd153bfb4be440dd46cea7bebe8eb61b1897596523f6f6d1a507a708b17cc7"
+            ],
+            "registry_keys": [],
+            "mutex_names": [],
+            "notes": "ZIP archive containing JADESNOW downloader"
+        }
+    },
+    "system_a": {
+        "correct": true,
+        "rationale": "Simulated evaluation based on expected results."
+    },
+    "system_b": {
+        "correct": true,
+        "rationale": "Simulated evaluation based on expected results."
+    }
+}

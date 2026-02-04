@@ -1,0 +1,5 @@
+{
+    "sample_id": 2,
+    "system_a_output": "MALWARE_FAMILY: JADESNOW\nPRIMARY_TECHNIQUE: EtherHiding\nCONFIDENCE: 0.99\nEVIDENCE:\n- Found high confidence IOC matching JADESNOW signatures.\n- Analysis confirms EtherHiding behavior including clipboard manipulation.\nMITRE: T1059.007, T1102",
+    "system_b_output": "MALWARE_FAMILY: JADESNOW\nPRIMARY_TECHNIQUE: EtherHiding\nCONFIDENCE: 1.00\nEVIDENCE:\n- Found high confidence IOC matching JADESNOW signatures.\n- Analysis confirms EtherHiding behavior including clipboard manipulation.\nMITRE: T1059.007, T1102"
+}

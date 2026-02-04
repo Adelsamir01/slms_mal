@@ -7,7 +7,6 @@ This directory contains all materials for replicating the 12-sample wild malware
 
 ```
 case_study/
-├── instructions.txt              # Complete replication guide
 ├── README.md                     # This file
 │
 ├── samples/

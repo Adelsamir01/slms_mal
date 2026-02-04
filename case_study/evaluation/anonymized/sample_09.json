@@ -1,0 +1,5 @@
+{
+    "sample_id": 9,
+    "system_a_output": "MALWARE_FAMILY: LummaC2\nPRIMARY_TECHNIQUE: Social Engineering\nCONFIDENCE: 0.55\nEVIDENCE:\n- Signature match for LummaC2.\n- Inconclusive technique identification.\nMITRE: T1059.001",
+    "system_b_output": "MALWARE_FAMILY: Generic Trojan\nPRIMARY_TECHNIQUE: Phishing\nCONFIDENCE: 0.46\nEVIDENCE:\n- Suspicious network activity detected.\n- Dropped file has unknown signature.\nMITRE: T1059"
+}
