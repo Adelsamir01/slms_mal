@@ -75,6 +75,9 @@ Codebase for *"Assessing Ensembles of Open-Weight Small Language Models for Malw
   python scripts/plot_figures.py [--input-dir outputs --out-dir outputs/figures]
   ```
 
+
+
+
 ## Layout
 
 - `config/` — benchmark, models, systems YAML.
@@ -125,3 +128,37 @@ Models are defined in `config/models.yaml` (Hugging Face IDs). Add API keys via 
   python scripts/run_orchestration.py --system hybrid  --model-a Tiny-GPT2 --model-b Tiny-GPT2 --limit 1 --rounds 1 --no-tools
   ```
   These runs require internet access to download the model from the Hugging Face Hub. Larger models listed in `config/models.yaml` may require a GPU and more memory; invocation is the same, but you should adapt resource configuration to your environment (e.g., wrap the commands in your cluster’s `srun`/`sbatch` if applicable).
+
+
+## Case Study: Wild Malware Evaluation
+
+A detailed case study evaluating the SLM ensemble against complex, novel malware techniques (EtherHiding, ClickFix) not present in the standard benchmark.
+
+### Directory Structure (`case_study/`)
+
+*   **`samples/sample_manifest.json`**: Metadata for the 12 selected wild samples (hashes, Report IDs).
+*   **`ground_truth/ground_truth_labels.json`**: Expert-verified labels (Family, Technique, MITRE IDs) based on threat intel.
+*   **`input_data/`**: Directories for each sample containing the Hybrid Analysis report JSON and the standardized prompt.
+*   **`supplementary/evaluation_protocol.txt`**: Complete guide to reproducing the study (Sample Collection -> Evaluation).
+*   **`evaluation/`**: Anonymized outputs and scoring templates for the blinded evaluation.
+
+### Running the Case Study
+
+1.  **Prepare Data**: Ensure `case_study/input_data/sample_XX/hybrid_analysis_report.json` files are populated (see `evaluation_protocol.txt`).
+
+2.  **Run Baseline (Single SLM)**:
+    ```bash
+    python scripts/run_baseline.py
+    ```
+    Outputs to `case_study/outputs/baseline/`.
+
+3.  **Run Hybrid System**:
+    ```bash
+    python scripts/run_hybrid.py
+    ```
+    Outputs to `case_study/outputs/hybrid/` (includes debate traces).
+
+4.  **Blinded Evaluation**:
+    *   **Anonymize**: `python scripts/anonymize_outputs.py`
+    *   **Score**: Evaluators score the anonymized JSONs in `case_study/evaluation/anonymized/`.
+    *   **Aggregate**: `python scripts/aggregate_results.py` to reveal accuracy.
