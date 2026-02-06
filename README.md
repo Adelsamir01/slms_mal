@@ -1,6 +1,8 @@
 # SLM ensemble malware analysis
 
-Codebase for *"Assessing Ensembles of Open-Weight Small Language Models for Malware Analysis"*. All code lives under `slms_mal/` and refers to **PurpleLlama** (CyberSecEval benchmark) for data paths only.
+Codebase for *"Smaller Models Together Make a Difference: Orchestrating Open-Weight Small Language Models for Expert Malware Analysis"*. 
+
+All code lives under `slms_mal/` and refers to **PurpleLlama** (CyberSecEval benchmark) for data paths only.
 
 ## PurpleLlama and data
 
