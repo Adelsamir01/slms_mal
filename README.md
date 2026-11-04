@@ -1,4 +1,6 @@
-Codebase for *"Small, Free, and Effective: Orchestrating Open-Weight Small Language Models to Outperform Single LLM for Malware Analysis"*. 
+[![DOI](https://img.shields.io/badge/DOI-10.1007%2F978--3--032--42936--0__3-blue)](https://doi.org/10.1007/978-3-032-42936-0_3)
+
+Codebase for *"Small, Free, and Effective: Orchestrating Open-Weight Small Language Models to Outperform Single LLM for Malware Analysis"*, published at RAID 2026 (Springer LNCS vol. 17160, pp. 61–91).
 
 All code lives under `slms_mal/` and refers to **PurpleLlama** (CyberSecEval benchmark) for data paths only.
 
@@ -162,3 +164,23 @@ A detailed case study evaluating the SLM ensemble against complex, novel malware
     *   **Anonymize**: `python scripts/anonymize_outputs.py`
     *   **Score**: Evaluators score the anonymized JSONs in `case_study/evaluation/anonymized/`.
     *   **Aggregate**: `python scripts/aggregate_results.py` to reveal accuracy.
+
+## Citation
+
+If you use this code, please cite:
+
+```bibtex
+@inproceedings{elzemity2026smaller,
+  title     = {Small, Free, and Effective: Orchestrating Open-Weight Small Language Models to Outperform Single {LLM} for Malware Analysis},
+  author    = {Adel ElZemity and Shujun Li and Budi Arief},
+  editor    = {Bao, T. and Kemerlis, V. P. and Meng, W.},
+  booktitle = {Research in Attacks, Intrusions, and Defenses (RAID 2026)},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {17160},
+  pages     = {61--91},
+  publisher = {Springer},
+  address   = {Cham},
+  year      = {2027},
+  doi       = {10.1007/978-3-032-42936-0_3}
+}
+```

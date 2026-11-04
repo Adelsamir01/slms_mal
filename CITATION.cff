@@ -1,0 +1,43 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the paper below."
+title: "slms_mal: Orchestrating Open-Weight Small Language Models for Malware Analysis"
+authors:
+  - family-names: ElZemity
+    given-names: Adel
+  - family-names: Li
+    given-names: Shujun
+  - family-names: Arief
+    given-names: Budi
+repository-code: "https://github.com/Adelsamir01/slms_mal"
+preferred-citation:
+  type: conference-paper
+  title: "Small, Free, and Effective: Orchestrating Open-Weight Small Language Models to Outperform Single LLM for Malware Analysis"
+  authors:
+    - family-names: ElZemity
+      given-names: Adel
+    - family-names: Li
+      given-names: Shujun
+    - family-names: Arief
+      given-names: Budi
+  collection-title: "Research in Attacks, Intrusions, and Defenses (RAID 2026)"
+  collection-type: proceedings
+  conference:
+    name: "29th International Symposium on Research in Attacks, Intrusions and Defenses (RAID 2026)"
+    city: Lancaster
+    country: GB
+  publisher:
+    name: Springer
+    city: Cham
+  editors:
+    - family-names: Bao
+      given-names: T.
+    - family-names: Kemerlis
+      given-names: V. P.
+    - family-names: Meng
+      given-names: W.
+  volume: 17160
+  start: 61
+  end: 91
+  year: 2027
+  doi: "10.1007/978-3-032-42936-0_3"
+  url: "https://doi.org/10.1007/978-3-032-42936-0_3"
