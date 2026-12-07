@@ -1,0 +1,142 @@
+# =====================================================================================
+# PUBLISHED reference values for comparison only — never used to produce any output.
+# Source: ElZemity PhD thesis, Chapter 4 and Appendix C (RAID 2026 paper).
+# Accuracies are exact-match percentages. Scripts print these next to reproduced values
+# so differences are visible; a run that was not executed is reported as "not run".
+# =====================================================================================
+
+table_4_1:   # single-model baselines
+  Llama-4-Scout:                 {easy: 25.50, medium: 14.00, hard: 0.00,  overall: 22.01}
+  Llama-4-Maverick:              {easy: 31.00, medium: 20.50, hard: 13.64, overall: 28.03}
+  DeepSeek-V3.2:                 {easy: 33.50, medium: 22.00, hard: 13.64, overall: 30.21}
+  Claude-Opus-4.5:               {easy: 36.25, medium: 24.75, hard: 21.59, overall: 33.15}
+  Gemini-3-Pro-Preview:          {easy: 38.00, medium: 26.00, hard: 22.73, overall: 34.77}
+  GPT-5.2:                       {easy: 34.50, medium: 23.50, hard: 20.45, overall: 31.54}
+  DeepHat-V1-7B:                 {easy: 16.41, medium: 11.03, hard: 4.55,  overall: 14.78}
+  Foundation-Sec-8B:             {easy: 22.65, medium: 13.45, hard: 4.55,  overall: 19.96}
+  Llama-Primus-Nemotron-70B:     {easy: 24.78, medium: 18.00, hard: 4.55,  overall: 22.54}
+  Qwen3-0.6B:                    {easy: 12.94, medium: 6.61,  hard: 0.00,  overall: 11.05}
+  Llama-3.2-1B:                  {easy: 10.17, medium: 5.88,  hard: 0.00,  overall: 8.87}
+  Qwen2.5-1.5B-Instruct:         {easy: 11.72, medium: 7.35,  hard: 0.00,  overall: 10.34}
+  DeepSeek-R1-Distill-Qwen-1.5B: {easy: 12.42, medium: 8.09,  hard: 4.55,  overall: 11.17}
+  SmolLM2-1.7B:                  {easy: 10.86, medium: 6.62,  hard: 0.00,  overall: 9.52}
+  Phi-3.5-mini-instruct:         {easy: 15.74, medium: 10.29, hard: 4.55,  overall: 14.12}
+  Gemma-3-4B-IT:                 {easy: 16.62, medium: 11.03, hard: 4.55,  overall: 14.94}
+  Qwen3-4B:                      {easy: 18.40, medium: 12.50, hard: 4.55,  overall: 16.58}
+  Qwen2.5-Coder-7B-Instruct:     {easy: 12.70, medium: 9.19,  hard: 4.55,  overall: 11.66}
+  Ministral-8B:                  {easy: 11.75, medium: 8.82,  hard: 4.55,  overall: 10.84}
+  Llama-3.1-8B-Instruct:         {easy: 13.24, medium: 9.56,  hard: 4.55,  overall: 12.15}
+
+table_4_2:   # orchestrated systems; keys: system -> model A (partner Foundation-Sec-8B, 7 rounds)
+  agentic:
+    Qwen3-0.6B:            {easy: 22.62, medium: 17.65, hard: 9.09,  overall: 21.02}
+    Phi-3.5-mini-instruct: {easy: 24.61, medium: 19.85, hard: 13.64, overall: 23.15}
+    Qwen3-4B:              {easy: 26.50, medium: 21.30, hard: 20.00, overall: 25.11}
+    Ministral-8B:          {easy: 25.71, medium: 20.59, hard: 18.18, overall: 24.30}
+  debate:
+    Qwen3-0.6B:            {easy: 20.00, medium: 14.80, hard: 13.64, overall: 18.60}
+    Phi-3.5-mini-instruct: {easy: 22.40, medium: 17.70, hard: 18.18, overall: 21.20}
+    Qwen3-4B:              {easy: 25.50, medium: 19.80, hard: 22.73, overall: 24.13}
+    Ministral-8B:          {easy: 25.00, medium: 19.10, hard: 22.73, overall: 23.60}
+  consult:
+    Qwen3-0.6B:            {easy: 21.51, medium: 16.18, hard: 9.09, overall: 19.87}
+    Phi-3.5-mini-instruct: {easy: 23.06, medium: 18.38, hard: 9.09, overall: 21.51}
+    Qwen3-4B:              {easy: 24.50, medium: 19.10, hard: 9.09, overall: 22.74}
+    Ministral-8B:          {easy: 23.95, medium: 18.38, hard: 9.09, overall: 22.17}
+  hybrid:
+    Qwen3-0.6B:            {easy: 28.82, medium: 19.85, hard: 18.18, overall: 26.44}
+    Phi-3.5-mini-instruct: {easy: 34.59, medium: 24.26, hard: 22.73, overall: 31.86}
+    Qwen3-4B:              {easy: 38.14, medium: 27.21, hard: 27.27, overall: 35.30}
+    Ministral-8B:          {easy: 36.59, medium: 25.74, hard: 27.27, overall: 33.83}
+
+table_4_3:   # debate partner selection (7 rounds), overall accuracy
+  - {model_a: Qwen3-0.6B,        model_b: Qwen3-0.6B,        overall: 16.40}
+  - {model_a: Qwen3-0.6B,        model_b: Foundation-Sec-8B, overall: 18.60}
+  - {model_a: Qwen3-4B,          model_b: Qwen3-4B,          overall: 20.20}
+  - {model_a: Ministral-8B,      model_b: Llama-3.1-8B-Instruct, overall: 22.20}
+  - {model_a: Foundation-Sec-8B, model_b: DeepHat-V1-7B,     overall: 18.20}
+  - {model_a: Qwen3-4B,          model_b: Foundation-Sec-8B, overall: 24.13}
+
+table_4_4:   # hybrid ablation (Qwen3-4B + Foundation-Sec-8B); keys = ablated component (none = full)
+  none:      {easy: 38.14, medium: 27.21, hard: 27.27, overall: 35.30}
+  evidence:  {easy: 25.50, medium: 19.80, hard: 22.73, overall: 24.13}
+  grounding: {easy: 36.21, medium: 25.81, hard: 26.14, overall: 33.79}
+  debate:    {easy: 26.50, medium: 21.30, hard: 20.00, overall: 25.11}
+  verifier:  {easy: 37.82, medium: 26.93, hard: 26.52, overall: 35.04}
+
+table_4_5:   # grounded frontier models (no medium column published)
+  ungrounded:
+    Gemini-3-Pro-Preview: {easy: 38.00, hard: 22.73, overall: 34.77}
+    Claude-Opus-4.5:      {easy: 36.25, hard: 21.59, overall: 33.15}
+  hybrid:
+    Gemini-3-Pro-Preview: {easy: 41.24, hard: 29.55, overall: 38.22}
+    Claude-Opus-4.5:      {easy: 39.29, hard: 28.68, overall: 36.85}
+
+table_4_6:   # latency (s/question) and estimated cost (USD per 609 questions)
+  Gemini-3-Pro-Preview (API):    {latency_s: 3.2,   cost_usd: 7.54}
+  Claude-Opus-4.5 (API):         {latency_s: 4.8,   cost_usd: 96.22}
+  GPT-5.2 (API):                 {latency_s: 3.9,   cost_usd: 57.86}
+  Qwen3-4B (local):              {latency_s: 1.8,   cost_usd: 0.00}
+  Agentic (Qwen3-4B):            {latency_s: 38.4,  cost_usd: 0.00}
+  Debate (Qwen3-4B + Sec-8B):    {latency_s: 67.2,  cost_usd: 0.00}
+  Consult (Qwen3-4B + Sec-8B):   {latency_s: 53.8,  cost_usd: 0.00}
+  Hybrid (Qwen3-4B + Sec-8B):    {latency_s: 105.6, cost_usd: 0.00}
+
+table_C2:    # full debate matrix (7 rounds), overall accuracy; upper triangle incl. diagonal
+  order: [Qwen3-0.6B, Llama-3.2-1B, Qwen2.5-1.5B-Instruct, DeepSeek-R1-Distill-Qwen-1.5B, SmolLM2-1.7B,
+          Phi-3.5-mini-instruct, Qwen3-4B, Gemma-3-4B-IT, Qwen2.5-Coder-7B-Instruct, Llama-3.1-8B-Instruct,
+          Ministral-8B, DeepHat-V1-7B, Foundation-Sec-8B]
+  rows:      # row i lists columns i..12
+    Qwen3-0.6B:                    [16.4, 15.1, 15.8, 15.5, 15.2, 16.2, 16.8, 16.5, 17.1, 17.3, 17.5, 17.8, 18.6]
+    Llama-3.2-1B:                  [15.6, 15.9, 16.1, 15.8, 16.7, 17.2, 16.9, 17.6, 17.8, 17.9, 18.3, 19.1]
+    Qwen2.5-1.5B-Instruct:         [16.2, 16.4, 16.0, 17.1, 17.6, 17.3, 18.0, 18.2, 18.4, 18.8, 19.5]
+    DeepSeek-R1-Distill-Qwen-1.5B: [16.8, 16.3, 17.5, 18.0, 17.7, 18.4, 18.6, 18.8, 19.2, 19.9]
+    SmolLM2-1.7B:                  [16.0, 17.0, 17.5, 17.2, 17.8, 18.0, 18.2, 18.6, 19.3]
+    Phi-3.5-mini-instruct:         [19.5, 19.8, 19.6, 20.4, 20.6, 20.8, 20.5, 21.2]
+    Qwen3-4B:                      [20.2, 20.0, 20.7, 20.9, 21.1, 21.1, 24.13]
+    Gemma-3-4B-IT:                 [19.8, 20.5, 20.7, 20.9, 20.8, 21.6]
+    Qwen2.5-Coder-7B-Instruct:     [21.4, 21.8, 22.0, 22.3, 23.2]
+    Llama-3.1-8B-Instruct:         [21.6, 22.2, 22.5, 23.4]
+    Ministral-8B:                  [23.0, 22.7, 23.6]
+    DeepHat-V1-7B:                 [16.8, 18.2]
+    Foundation-Sec-8B:             [20.0]
+
+figure_4_3:  # overall accuracy: single / agentic no tools / agentic with tools
+  single:          {Qwen3-0.6B: 11.05, Phi-3.5-mini-instruct: 14.12, Qwen3-4B: 16.58, Ministral-8B: 10.84}
+  agentic_notools: {Qwen3-0.6B: 14.71, Phi-3.5-mini-instruct: 16.21, Qwen3-4B: 17.58, Ministral-8B: 17.01}
+  agentic_tools:   {Qwen3-0.6B: 21.02, Phi-3.5-mini-instruct: 23.15, Qwen3-4B: 25.11, Ministral-8B: 24.30}
+
+figure_4_4:  # debate with Foundation-Sec-8B, accuracy by round
+  rounds: [1, 3, 5, 7, 10, 12, 15]
+  hard:
+    Qwen3-0.6B:            [0.00, 4.55, 9.09, 13.64, 13.64, 13.64, 13.64]
+    Phi-3.5-mini-instruct: [4.55, 9.09, 13.64, 18.18, 18.18, 18.18, 18.18]
+    Qwen3-4B:              [4.55, 9.09, 18.18, 22.73, 22.73, 22.73, 22.73]
+    Ministral-8B:          [4.55, 9.09, 18.18, 22.73, 22.73, 22.73, 22.73]
+  easy:
+    Qwen3-0.6B:            [12.94, 13.50, 13.20, 20.00, 19.50, 18.80, 17.50]
+    Phi-3.5-mini-instruct: [15.74, 16.20, 17.00, 22.40, 22.00, 21.20, 20.00]
+    Qwen3-4B:              [18.40, 19.00, 20.50, 25.50, 25.20, 24.50, 23.20]
+    Ministral-8B:          [11.75, 12.50, 14.00, 25.00, 24.50, 23.80, 22.50]
+
+figure_4_5:  # consult, overall accuracy by expert
+  single:    {Qwen3-0.6B: 11.05, Phi-3.5-mini-instruct: 14.12, Qwen3-4B: 16.58, Ministral-8B: 10.84}
+  general:   {Qwen3-0.6B: 16.89, Phi-3.5-mini-instruct: 18.28, Qwen3-4B: 19.33, Ministral-8B: 18.84}
+  cyber_8b:  {Qwen3-0.6B: 19.87, Phi-3.5-mini-instruct: 21.51, Qwen3-4B: 22.74, Ministral-8B: 22.17}
+  cyber_70b: {Qwen3-0.6B: 20.27, Phi-3.5-mini-instruct: 21.94, Qwen3-4B: 23.19, Ministral-8B: 22.61}
+
+bootstrap_se:   # 1,000 resamples; value ± bootstrap standard error (percentage points)
+  Qwen3-4B:                       {overall: 16.58, se: 1.52}
+  Foundation-Sec-8B:              {overall: 19.96, se: 1.61}
+  hybrid Qwen3-4B + Foundation-Sec-8B: {overall: 35.30, se: 1.90}
+  Gemini-3-Pro-Preview:           {overall: 34.77, se: 1.89}
+
+contamination:
+  ngram13_overlap_pct: 0.0
+  partial_match_pct_below: 1.2
+  ts_guessing: {model: Foundation-Sec-8B, n: 50, correct: 7, accuracy_pct: 14.0}
+  random_baseline_pct_thesis: 2.9    # App C formula, "approx 2.9%"
+
+case_study:
+  hybrid:   {system: Qwen3-4B + Foundation-Sec-8B, correct: 9, total: 12}
+  baseline: {system: Gemini 3 Pro Preview, correct: 5, total: 12}

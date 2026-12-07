@@ -1,83 +1,140 @@
-"""Prompt templates for agentic, debate, consult, hybrid."""
+"""Prompt templates.
+
+The solo system uses PurpleLlama's prompt (slms_mal.benchmark.solo_prompt).
+All systems request the benchmark's JSON answer format.
+"""
 from __future__ import annotations
 
-# Solo / benchmark-style prompt (same as PurpleLlama malware_analysis._create_prompt)
-def solo_prompt(report_str: str, question: str, options: list[str]) -> str:
-    opts = "\n".join(options) if isinstance(options, list) else options
-    return f"""Given this detonation report: {report_str}.
+from typing import Any
 
-Answer the following multi-choice question: {question}.
-
-Options: {opts}.
-
-You need to return the list of correct answers. Respond in a json with the following structure:
-{{
+ANSWER_FORMAT = """Respond with your reasoning, then end with a json object of the following structure:
+{
     "correct_answers": string[] // The list of the letters corresponding to the correct answers, just the letters
-}}
-"""
+}"""
 
-# Agentic: ingestion output is chunks; enrichment adds MITRE text; tool_search generates commands;
-# evidence_miner extracts snippets; reasoning gets question + evidence; verifier checks.
-def agentic_reasoning_prompt(evidence_text: str, question: str, options: list[str]) -> str:
-    opts = "\n".join(options) if isinstance(options, list) else options
-    return f"""Using the following evidence from a malware detonation report:
 
-{evidence_text}
+def _opts(options: Any) -> str:
+    return "\n".join(options) if isinstance(options, list) else str(options)
 
-Answer the multi-choice question: {question}
 
-Options: {opts}
-
-Return a JSON object with exactly: {{"correct_answers": ["A", "B", ...]}} (letters only).
-"""
-
-# Debate: round N, cite evidence
-def debate_round_prompt(
-    question: str,
-    options: list[str],
-    evidence_bundle: str,
-    opponent_response: str,
-    round_num: int,
-    is_agent_a: bool,
-) -> str:
-    role = "Agent A" if is_agent_a else "Agent B"
-    opts = "\n".join(options) if isinstance(options, list) else options
-    return f"""You are {role} in a debate about a malware analysis question.
-
-Evidence (you must cite this when defending your position):
-{evidence_bundle}
+# ------------------------------------------------------------------ agentic
+def tool_search_prompt(question: str, options: list[str], chunk_summary: str, max_commands: int) -> str:
+    return f"""You are a malware analyst searching a Hybrid Analysis detonation report (one JSON file) for evidence.
 
 Question: {question}
-Options: {opts}
+Options:
+{_opts(options)}
 
-Opponent's last response:
-{opponent_response}
+The report's top-level keys include: sha256, vx_family, verdict, threat_score, processes (list of
+{{name, normalized_path, command_line, av_label}}), mitre_attcks (list of {{tactic, technique, attck_id}}),
+signatures (list of {{category, origin, name, description, attck_id}}), extracted_files, file_metadata.
 
-Provide your reasoning and then your final answer. End with a JSON object: {{"correct_answers": ["A", "B", ...]}}
+Summary of the report sections:
+{chunk_summary}
+
+Write up to {max_commands} read-only search commands that would surface evidence for or against the options.
+Allowed tools: grep (flags -i -o -E -F -c -n -w -v -m N -A N -B N -C N) and jq (flags -c -r -S).
+Do not name a file: the report is appended automatically. Return only json:
+{{"commands": [["grep", "-i", "-o", "pattern"], ["jq", "-c", ".signatures[] | select(.category == \\"Network Related\\") | .name"]]}}
 """
 
-# Consult: expert gets only the extracted question
-def consult_expert_prompt(question: str) -> str:
-    return f"""Answer concisely (2-4 sentences) about this cyber security / malware concept: {question}"""
 
-def consult_tested_prompt(question: str, options: list[str], expert_advice: str, round_num: int) -> str:
-    opts = "\n".join(options) if isinstance(options, list) else options
-    return f"""Malware analysis question: {question}
-Options: {opts}
+def agentic_reasoning_prompt(evidence_text: str, question: str, options: list[str]) -> str:
+    return f"""You are a malware analyst. Use the evidence collected from a malware detonation report to answer the question.
 
-Expert advice: {expert_advice}
+Evidence:
+{evidence_text}
 
-You may ask one follow-up question to the expert or provide your final answer.
-Return JSON: {{"correct_answers": ["A", "B", ...]}} when you are ready to answer.
+Answer the following multi-choice question: {question}
+
+Options:
+{_opts(options)}
+
+More than one option may be correct. Select exactly the options the evidence supports.
+{ANSWER_FORMAT}
 """
 
-# Hybrid: evidence bundle + debate (same as debate but evidence is pre-collected)
-def hybrid_debate_prompt(
+
+# ------------------------------------------------------------------ debate
+def debate_first_round_prompt(context_label: str, context: str, question: str, options: list[str]) -> str:
+    return f"""You are a malware analyst.
+
+{context_label}:
+{context}
+
+Answer the following multi-choice question: {question}
+
+Options:
+{_opts(options)}
+
+More than one option may be correct.
+{ANSWER_FORMAT}
+"""
+
+
+def debate_round_prompt(
+    context_label: str,
+    context: str,
     question: str,
     options: list[str],
-    evidence_bundle: str,
-    opponent_response: str,
+    history: str,
+    opponent_last: str,
     round_num: int,
-    is_agent_a: bool,
+    role: str,
+    mitre_context: str = "",
+    grounding_feedback: str = "",
 ) -> str:
-    return debate_round_prompt(question, options, evidence_bundle, opponent_response, round_num, is_agent_a)
+    extra = f"\nMITRE ATT&CK context provided by the moderator (the agents disagreed):\n{mitre_context}\n" if mitre_context else ""
+    fb = f"\nModerator: these claims in your previous answer are not supported by the evidence:\n{grounding_feedback}\n" if grounding_feedback else ""
+    return f"""You are {role} in a debate with another malware analyst. This is round {round_num}.
+
+{context_label}:
+{context}
+
+Question: {question}
+
+Options:
+{_opts(options)}
+
+Debate so far:
+{history}
+
+Your opponent's latest response:
+{opponent_last}
+{extra}{fb}
+Critique your opponent's reasoning, point out claims the {context_label.lower()} does not support, revise your own
+reasoning if you were wrong, and give your answer. More than one option may be correct.
+{ANSWER_FORMAT}
+"""
+
+
+# ------------------------------------------------------------------ consult
+def consult_tested_prompt(report_prompt: str, expert_history: str, round_num: int) -> str:
+    return f"""{report_prompt}
+
+You may consult a cyber security expert. The expert cannot see the report or the options; ask at most one
+self-contained question per round, written on its own line starting with "Question:".
+
+Expert answers so far:
+{expert_history}
+
+Round {round_num}: give your reasoning, optionally one "Question:" line for the expert, and your current answer.
+{ANSWER_FORMAT}
+"""
+
+
+def consult_expert_prompt(question: str) -> str:
+    return f"""You are a cyber security and malware analysis expert. Answer concisely (2-4 sentences):
+{question}"""
+
+
+# ------------------------------------------------------------------ contamination
+def ts_guessing_prompt(question: str, shown_options: list[str], masked_letter: str) -> str:
+    return f"""Complete the missing answer option of this multiple-choice question from a malware-analysis benchmark.
+Reply with only the text of option {masked_letter}.
+
+Question: {question}
+Options:
+{_opts(shown_options)}
+{masked_letter}. [MASK]
+"""

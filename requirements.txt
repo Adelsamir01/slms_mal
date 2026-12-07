@@ -1,18 +1,27 @@
-# Core
-torch>=2.0.0
-transformers>=4.36.0
-accelerate>=0.25.0
+# Python >= 3.10 (tested with 3.11.17). System dependency: jq (tested 1.7.1); grep.
+# Exact versions used for the tests in this repository; the full transitive set is in
+# requirements-lock.txt (macOS arm64) and can be re-resolved for Linux with
+#   uv pip compile requirements.txt --python-platform x86_64-unknown-linux-gnu
 
-# Config and data
-pyyaml>=6.0
+# Inference
+torch==2.15.0
+transformers==5.26.0
+accelerate==1.16.0
+bitsandbytes==0.50.2 ; platform_system == "Linux"   # 4-bit NF4 (CUDA only)
 
-# MITRE / HTTP
-requests>=2.28.0
+# Evidence miner / grounding
+sentence-transformers==6.3.0
 
-# Evaluation and plotting
-numpy>=1.24.0
-pandas>=2.0.0
-matplotlib>=3.7.0
+# API baselines
+anthropic==2.17.0
+openai==3.65.0
 
-# Optional: faster inference
-# vllm>=0.2.0
+# Config, data, evaluation, plotting
+pyyaml==6.0.4
+requests==2.34.2
+numpy==2.4.6
+pandas==3.1.2
+matplotlib==3.11.2
+
+# Tests
+pytest==9.2.0

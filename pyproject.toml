@@ -1,0 +1,16 @@
+[project]
+name = "slms_mal"
+version = "0.2.0"
+description = "Orchestrating open-weight small language models for malware analysis (RAID 2026) - replication code"
+requires-python = ">=3.10"
+readme = "README.md"
+
+[tool.setuptools.packages.find]
+include = ["slms_mal*"]
+
+[tool.setuptools.package-data]
+slms_mal = ["resources/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = ["ignore::DeprecationWarning"]

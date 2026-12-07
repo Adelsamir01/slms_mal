@@ -11,9 +11,7 @@ CRITICAL: The anonymization key should NOT be viewed until all scoring is comple
 """
 
 import json
-import os
 import random
-import re
 from datetime import datetime
 from pathlib import Path
 from typing import Dict, Any

@@ -1,76 +1,76 @@
 #!/usr/bin/env python3
-"""Check benchmark data: questions.json and hybrid-analysis reports. Init CyberSOCEval_data if needed."""
+"""Fetch and check the benchmark data at pinned commits.
+
+* PurpleLlama (git submodule of this repo, pinned by the superproject) -> questions.json
+* CyberSOCEval_data (Hybrid Analysis reports). PurpleLlama's .gitmodules lists it, but the pinned
+  PurpleLlama commit has no gitlink for it, so `git submodule update --recursive` does not fetch it.
+  This script clones it into PurpleLlama/CyberSOCEval_data at CYBERSOCEVAL_COMMIT.
+* Checks the counts the paper relies on: 609 questions = 451 easy / 136 medium / 22 hard, and that
+  every question's report exists.
+"""
 from __future__ import annotations
 
-import os
+import json
 import subprocess
 import sys
+from collections import Counter
 from pathlib import Path
 
-# Add project root
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from slms_mal.paths import get_questions_path, get_hybrid_analysis_dir, get_benchmark_root
+from slms_mal.paths import get_benchmark_root, get_hybrid_analysis_dir, get_questions_path, get_report_path  # noqa: E402
+
+CYBERSOCEVAL_URL = "https://github.com/CrowdStrike/CyberSOCEval_data"
+# Commit checked out on 2026-12-07 (HEAD of main, dated 2025-09-22).
+CYBERSOCEVAL_COMMIT = "ce7daa5bc7da51559ca97476d2277be02631783e"
+
+
+def run(cmd: list[str], cwd: Path | None = None) -> int:
+    print("+", " ".join(cmd))
+    return subprocess.run(cmd, cwd=cwd).returncode
+
 
 def main() -> int:
     root = get_benchmark_root()
-    print(f"Benchmark root: {root}")
-    if not root.exists():
-        print("ERROR: PurpleLlama not found. Set PURPLE_LLAMA_PATH or clone into slms_mal/PurpleLlama.")
-        return 1
-
-    qpath = get_questions_path()
-    if not qpath.exists():
-        print(f"ERROR: Questions not found: {qpath}")
-        return 1
-    print(f"Questions: {qpath}")
-
-    # CyberSOCEval_data: submodule or manual clone
-    submodule = root / "CyberSOCEval_data"
-    if not submodule.exists():
-        print("CyberSOCEval_data missing. Clone it into PurpleLlama:")
-        print("  cd PurpleLlama && git submodule update --init --recursive")
-        print("  # or: git clone https://github.com/CrowdStrike/CyberSOCEval_data.git CyberSOCEval_data")
-        try:
-            os.chdir(root)
-            subprocess.run(["git", "submodule", "update", "--init", "--recursive"], check=False)
-        except Exception as e:
-            print(f"  ({e})")
-        if not submodule.exists():
+    if not (root / "CybersecurityBenchmarks").exists():
+        if root == ROOT / "PurpleLlama":
+            run(["git", "submodule", "update", "--init", "PurpleLlama"], cwd=ROOT)
+        if not (root / "CybersecurityBenchmarks").exists():
+            print(f"ERROR: PurpleLlama not found at {root}. Set PURPLE_LLAMA_PATH or init the submodule.")
+            return 1
+    data = root / "CyberSOCEval_data"
+    if not (data / ".git").exists():
+        if run(["git", "clone", CYBERSOCEVAL_URL, str(data)]) != 0:
+            return 1
+    head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=data, capture_output=True, text=True).stdout.strip()
+    if head != CYBERSOCEVAL_COMMIT:
+        if run(["git", "fetch", "origin", CYBERSOCEVAL_COMMIT], cwd=data) != 0 or \
+                run(["git", "checkout", "--detach", CYBERSOCEVAL_COMMIT], cwd=data) != 0:
+            print(f"ERROR: could not check out CyberSOCEval_data {CYBERSOCEVAL_COMMIT}")
             return 1
 
     ha_dir = get_hybrid_analysis_dir()
     if not ha_dir.exists():
-        # Try symlink from submodule
-        data_ha = submodule / "data" / "hybrid-analysis"
-        if data_ha.exists():
-            ha_dir.parent.mkdir(parents=True, exist_ok=True)
-            try:
-                ha_dir.symlink_to(data_ha.resolve())
-                print(f"Symlinked hybrid-analysis -> {data_ha}")
-            except OSError:
-                print(f"Copy hybrid-analysis from {data_ha} to {ha_dir}")
-        else:
-            print(f"ERROR: hybrid-analysis not found at {ha_dir} or {data_ha}")
+        target = data / "data" / "hybrid-analysis"
+        if ha_dir.is_symlink():
+            ha_dir.unlink()
+        ha_dir.symlink_to(Path("../../../../CyberSOCEval_data/data/hybrid-analysis"))
+        if not ha_dir.exists():
+            print(f"ERROR: {ha_dir} does not resolve to {target}")
             return 1
-    else:
-        print(f"Hybrid analysis dir: {ha_dir}")
 
-    # Sample: check first question has report
-    import json
+    qpath = get_questions_path()
     with open(qpath) as f:
         questions = json.load(f)
-    if questions:
-        q = questions[0]
-        sha, attack = q.get("sha256"), q.get("attack")
-        report_path = ha_dir / attack / sha
-        if report_path.exists():
-            print(f"Sample report exists: {report_path}")
-        else:
-            print(f"WARN: Sample report missing: {report_path}")
-    print("OK")
-    return 0
+    tiers = Counter(q["difficulty"] for q in questions)
+    missing = [q for q in questions if not get_report_path(q["sha256"], q["attack"]).exists()]
+    print(f"questions: {len(questions)} {dict(tiers)}")
+    print(f"reports missing: {len(missing)}")
+    ok = len(questions) == 609 and tiers == Counter(easy=451, medium=136, hard=22) and not missing
+    print("OK" if ok else "ERROR: benchmark data does not match the paper's split")
+    return 0 if ok else 1
+
 
 if __name__ == "__main__":
     raise SystemExit(main())

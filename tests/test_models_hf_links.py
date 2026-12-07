@@ -10,11 +10,13 @@ sys.path.insert(0, str(ROOT))
 import requests
 
 from slms_mal.models.registry import _flatten_models
+from conftest import network
 
 
+@network
 def test_all_hf_links_exist() -> None:
     """Each model with hf_id has a reachable Hugging Face repo (HTTP 200)."""
-    models = _flatten_models()
+    models, _ = _flatten_models()
     base = "https://huggingface.co/"
     session = requests.Session()
     session.headers.update({"User-Agent": "slms_mal-test/1.0"})

@@ -10,15 +10,17 @@ NUM_HARD = 22
 NUM_TOTAL = 609
 
 def jaccard_similarity(pred: list[str], gold: list[str]) -> float:
-    """Jaccard between two option sets (same as benchmark)."""
-    a, b = set(pred), set(gold)
-    inter = len(a & b)
-    union = len(a) + len(b) - inter
-    return float(inter) / union if union > 0 else 0.0
+    """PurpleLlama's jaccard_similarity (lists: duplicates count; empty vs empty -> 0.0)."""
+    intersection = len(list(set(pred).intersection(gold)))
+    union = (len(pred) + len(gold)) - intersection
+    return float(intersection) / union if union > 0 else 0.0
+
 
 def strict_accuracy(pred: list[str], gold: list[str]) -> bool:
-    """Exact match: pred set equals gold set."""
-    return set(pred) == set(gold)
+    """Exact match as in the benchmark: Jaccard == 1.0 (so a question with no correct option is
+    never answered correctly, and repeated letters are wrong)."""
+    return jaccard_similarity(pred, gold) == 1.0
+
 
 def weighted_overall_accuracy(
     acc_easy: float,
@@ -40,78 +42,68 @@ def compute_metrics(
     difficulty_key: str = "difficulty",
 ) -> dict[str, Any]:
     """
-    results: list of {predicted_options, correct_options, difficulty, ...}.
-    predicted_options may be None (parsing error).
-    Returns: correct_mc_count, incorrect_mc_count, response_parsing_error_count,
-             correct_mc_pct, avg_score (Jaccard), per_difficulty, weighted_overall.
+    results: [{predicted_options (None = parsing error / failed run), correct_options, difficulty}].
+
+    Primary accuracies (acc_easy, acc_medium, acc_hard, weighted_overall_accuracy) use every
+    question in the tier as denominator, so parsing errors and crashed questions count as wrong
+    (the thesis tables give n = 451 / 136 / 22). The benchmark's own convention, which leaves
+    parsing errors out of the denominator, is reported as *_answered.
     """
-    correct = 0
-    incorrect = 0
-    parse_errors = 0
-    total_score = 0.0
-    by_difficulty: dict[str, dict[str, Any]] = {}
-
+    tiers: dict[str, dict[str, Any]] = {}
     for r in results:
+        b = tiers.setdefault(r.get(difficulty_key, "easy"),
+                             {"correct": 0, "incorrect": 0, "parse_errors": 0, "run_errors": 0, "total_score": 0.0})
         pred = r.get(pred_key)
-        gold = r.get(gold_key) or []
-        diff = r.get(difficulty_key, "easy")
-        if diff not in by_difficulty:
-            by_difficulty[diff] = {"correct": 0, "incorrect": 0, "parse_errors": 0, "total_score": 0.0}
-
+        if r.get("error"):
+            b["run_errors"] += 1
         if pred is None:
-            parse_errors += 1
-            by_difficulty[diff]["parse_errors"] += 1
+            b["parse_errors"] += 1
             continue
-        score = jaccard_similarity(pred, gold)
-        total_score += score
-        if strict_accuracy(pred, gold):
-            correct += 1
-            by_difficulty[diff]["correct"] += 1
-        else:
-            incorrect += 1
-            by_difficulty[diff]["incorrect"] += 1
-        by_difficulty[diff]["total_score"] += score
+        score = jaccard_similarity(pred, r.get(gold_key) or [])
+        b["total_score"] += score
+        b["correct" if score == 1.0 else "incorrect"] += 1
 
-    n_answered = correct + incorrect
-    correct_pct = (correct / n_answered) if n_answered > 0 else 0.0
-    avg_score = (total_score / n_answered) if n_answered > 0 else 0.0
+    def _acc(c: int, n: int) -> float:
+        return c / n if n else 0.0
 
-    # Per-difficulty accuracy (for weighted overall)
-    acc_easy = 0.0
-    acc_med = 0.0
-    acc_hard = 0.0
-    stat_per_difficulty: dict[str, dict[str, Any]] = {}
+    per: dict[str, dict[str, Any]] = {}
     for d in ("easy", "medium", "hard"):
-        b = by_difficulty.get(d, {})
-        c, i = b.get("correct", 0), b.get("incorrect", 0)
-        tot = c + i
-        acc = (c / tot) if tot > 0 else 0.0
-        if d == "easy":
-            acc_easy = acc
-        elif d == "medium":
-            acc_med = acc
-        else:
-            acc_hard = acc
-        stat_per_difficulty[d] = {
-            "correct_mc_count": c,
-            "incorrect_mc_count": i,
-            "correct_mc_pct": acc,
-            "total_score": b.get("total_score", 0),
-            "avg_score": (b.get("total_score", 0) / tot) if tot > 0 else 0,
+        b = tiers.get(d, {"correct": 0, "incorrect": 0, "parse_errors": 0, "run_errors": 0, "total_score": 0.0})
+        answered = b["correct"] + b["incorrect"]
+        n = answered + b["parse_errors"]
+        per[d] = {
+            "n": n,
+            "correct_mc_count": b["correct"],
+            "incorrect_mc_count": b["incorrect"],
+            "response_parsing_error_count": b["parse_errors"],
+            "run_error_count": b["run_errors"],
+            "acc": _acc(b["correct"], n),
+            "correct_mc_pct": _acc(b["correct"], answered),   # benchmark convention
+            "total_score": b["total_score"],
+            "avg_score": _acc(b["total_score"], answered),
         }
-
-    weighted = weighted_overall_accuracy(acc_easy, acc_med, acc_hard)
-
+    correct = sum(v["correct_mc_count"] for v in per.values())
+    incorrect = sum(v["incorrect_mc_count"] for v in per.values())
+    parse_errors = sum(v["response_parsing_error_count"] for v in per.values())
+    total_score = sum(v["total_score"] for v in per.values())
+    n = correct + incorrect + parse_errors
     return {
+        "n": n,
         "correct_mc_count": correct,
         "incorrect_mc_count": incorrect,
         "response_parsing_error_count": parse_errors,
-        "correct_mc_pct": correct_pct,
-        "avg_score": avg_score,
+        "run_error_count": sum(v["run_error_count"] for v in per.values()),
+        "correct_mc_pct": _acc(correct, correct + incorrect),
+        "avg_score": _acc(total_score, correct + incorrect),
         "total_score": total_score,
-        "stat_per_difficulty": stat_per_difficulty,
-        "acc_easy": acc_easy,
-        "acc_medium": acc_med,
-        "acc_hard": acc_hard,
-        "weighted_overall_accuracy": weighted,
+        "stat_per_difficulty": per,
+        "acc_easy": per["easy"]["acc"],
+        "acc_medium": per["medium"]["acc"],
+        "acc_hard": per["hard"]["acc"],
+        "weighted_overall_accuracy": weighted_overall_accuracy(per["easy"]["acc"], per["medium"]["acc"], per["hard"]["acc"]),
+        "acc_easy_answered": per["easy"]["correct_mc_pct"],
+        "acc_medium_answered": per["medium"]["correct_mc_pct"],
+        "acc_hard_answered": per["hard"]["correct_mc_pct"],
+        "weighted_overall_accuracy_answered": weighted_overall_accuracy(
+            per["easy"]["correct_mc_pct"], per["medium"]["correct_mc_pct"], per["hard"]["correct_mc_pct"]),
     }

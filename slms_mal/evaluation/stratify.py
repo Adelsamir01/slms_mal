@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from .metrics import jaccard_similarity, strict_accuracy, compute_metrics
+from .metrics import compute_metrics
 
 def stratify_results(
     results: list[dict[str, Any]],

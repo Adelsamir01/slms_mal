@@ -1,68 +1,148 @@
-# Model registry: short_name -> hf_id or api spec
-# type: slm (open-weight small), cyber (security-pretrained), llm (proprietary/large)
+# Model registry.
+#
+# Local models (slms, cyber): Hugging Face id + pinned commit (`revision`).
+#   Revisions pin the main-branch commits as of 2026-12-07.
+#   quant: 4bit uses bitsandbytes NF4. none uses bf16.
+#   max_context: tokens of context the runner allows (prompt + generation).
+#
+# API models (llms): provider + API model id.
+#   provider: anthropic | openai_compat. openai_compat reads <PREFIX>_API_KEY and <PREFIX>_BASE_URL
+#   from the environment, where PREFIX is `env_prefix`.
+#   price_per_mtok: USD per million input/output tokens, for scripts/cost_latency.py. Fill in with
+#   the provider's price on your access date; null means "unknown" and the cost is not computed.
+
+defaults:
+  quant: 4bit
+  max_context: 32768
+  trust_remote_code: false
+
 slms:
-  Tiny-GPT2:
+  Tiny-GPT2:                     # smoke tests only, not part of the paper
     hf_id: sshleifer/tiny-gpt2
+    revision: 5f91d94bd9cd7190a9f3216ff93cd1dd95f2c7be
     params: 0.1
     type: slm
+    quant: none
+    max_context: 1024
   Qwen3-0.6B:
     hf_id: Qwen/Qwen3-0.6B
+    revision: c1899de289a04d12100db370d81485cdf75e47ca
     params: 0.6
     type: slm
+    chat_template_kwargs: {enable_thinking: false}   # Qwen3 thinking mode off
   Llama-3.2-1B:
     hf_id: meta-llama/Llama-3.2-1B
+    revision: 4e20de362430cd3b72f300e6b0f18e50e7166e08
     params: 1
     type: slm
+    max_context: 32768
   Qwen2.5-1.5B-Instruct:
     hf_id: Qwen/Qwen2.5-1.5B-Instruct
+    revision: 989aa7980e4cf806f80c7fef2b1adb7bc71aa306
     params: 1.5
     type: slm
   DeepSeek-R1-Distill-Qwen-1.5B:
     hf_id: deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B
+    revision: ad9f0ae0864d7fbcd1cd905e3c6c5b069cc8b562
     params: 1.5
     type: slm
   SmolLM2-1.7B:
     hf_id: HuggingFaceTB/SmolLM2-1.7B-Instruct
+    revision: 31b70e2e869a7173562077fd711b654946d38674
     params: 1.7
     type: slm
+    max_context: 8192            # model limit
   Phi-3.5-mini-instruct:
     hf_id: microsoft/Phi-3.5-mini-instruct
+    revision: 2fe192450127e6a83f7441aef6e3ca586c338b77
     params: 3.5
     type: slm
   Gemma-3-4B-IT:
     hf_id: google/gemma-3-4b-it
+    revision: 093f9f388b31de276ce2de164bdc2081324b9767
     params: 4
     type: slm
   Qwen3-4B:
     hf_id: Qwen/Qwen3-4B
+    revision: 1cfa9a7208912126459214e8b04321603b3df60c
     params: 4
     type: slm
+    chat_template_kwargs: {enable_thinking: false}
   Qwen2.5-Coder-7B-Instruct:
     hf_id: Qwen/Qwen2.5-Coder-7B-Instruct
+    revision: c03e6d358207e414f1eca0bb1891e29f1db0e242
     params: 7
     type: slm
   Ministral-8B:
     hf_id: mistralai/Ministral-8B-Instruct-2410
+    revision: 2f494a194c5b980dfb9772cb92d26cbb671fce5a
     params: 8
     type: slm
   Llama-3.1-8B-Instruct:
     hf_id: meta-llama/Llama-3.1-8B-Instruct
+    revision: 0e9e39f249a16976918f6564b8830bc894c89659
     params: 8
     type: slm
 
 cyber:
   Foundation-Sec-8B:
     hf_id: fdtn-ai/Foundation-Sec-8B-Instruct
+    revision: aa13cb996e7fc700e7efd6b7367992f14cf349c0
     params: 8
     type: cyber
   DeepHat-V1-7B:
     hf_id: DeepHat/DeepHat-V1-7B
+    revision: 361a5ce60e67c815ff868a253fdfd54364dbb84f
     params: 7
     type: cyber
-  Llama-Nemotron-70B:
+  Llama-Primus-Nemotron-70B:
+    # The 4-bit model exceeds the memory of a single 24 GB RTX 4090.
+    # Use device_map auto across GPUs/CPU, or serve it behind an OpenAI-compatible endpoint
+    # and switch this entry to provider: openai_compat.
     hf_id: trend-cybertron/Llama-Primus-Nemotron-70B-Instruct
+    revision: 83a590609b871e3be7b503f53c68ec2a632e7cfc
     params: 70
     type: cyber
+    aliases: [Llama-Nemotron-70B]
 
-# API models: use provider::model::api_key when running
-llms: {}
+llms:
+  Gemini-3-Pro-Preview:
+    provider: openai_compat
+    api_model: gemini-3-pro-preview
+    env_prefix: GEMINI           # GEMINI_API_KEY; GEMINI_BASE_URL defaults below
+    base_url: https://generativelanguage.googleapis.com/v1beta/openai/
+    type: llm
+    price_per_mtok: {input: null, output: null}
+  Claude-Opus-4.5:
+    provider: anthropic          # ANTHROPIC_API_KEY or `ant auth login`
+    api_model: claude-opus-4-5   # deprecated by Anthropic, retires 2027-01-22
+    type: llm
+    price_per_mtok: {input: null, output: null}
+  GPT-5.2:
+    provider: openai_compat
+    api_model: gpt-5.2
+    env_prefix: OPENAI
+    base_url: https://api.openai.com/v1
+    type: llm
+    price_per_mtok: {input: null, output: null}
+  DeepSeek-V3.2:
+    provider: openai_compat
+    api_model: deepseek-chat
+    env_prefix: DEEPSEEK
+    base_url: https://api.deepseek.com
+    type: llm
+    price_per_mtok: {input: null, output: null}
+  Llama-4-Scout:
+    provider: openai_compat      # Meta does not run a first-party API; set the provider you used
+    api_model: null              # e.g. the provider's id for Llama-4-Scout-17B-16E-Instruct
+    env_prefix: LLAMA4
+    base_url: null
+    type: llm
+    price_per_mtok: {input: null, output: null}
+  Llama-4-Maverick:
+    provider: openai_compat
+    api_model: null
+    env_prefix: LLAMA4
+    base_url: null
+    type: llm
+    price_per_mtok: {input: null, output: null}

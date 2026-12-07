@@ -1,44 +1,50 @@
-"""Consult: tested agent + expert; N rounds."""
+"""Consult: the tested agent owns the full task (report, question, options); the expert only sees
+the extracted sub-question (thesis Ch.4):
+    q_sub^(t) = psi(r_t^(A));  e_t = M_E(q_sub^(t));  r_{t+1}^(A) = M_A(q_task, H_E)
+"""
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, Callable
 
-from ...models.inference import generate
+from ...config_loader import cfg
 from ...models.parsing import parse_correct_answers
 from ..prompts import consult_expert_prompt, consult_tested_prompt
 from .extract_question import extract_question
 
+
 def run_consult(
-    question: str,
-    options: list[str],
+    task_prompt_for: Callable[[str, Callable[[str], str]], str],
     tested_model: str,
     expert_model: str,
     *,
-    num_rounds: int = 7,
-) -> tuple[list[str], list[dict[str, Any]]]:
+    num_rounds: int | None = None,
+    generate_fn: Callable[..., str] | None = None,
+) -> tuple[list[str], dict[str, Any]]:
     """
-    Tested agent gets full task; expert gets only extracted question per round.
-    Returns (final answer letters, trace).
+    task_prompt_for(model, wrap) -> prompt: builds the single-pass benchmark prompt (report fitted to
+    the model's context) and passes it through `wrap`, which adds the consult instructions.
+    Returns (last parsed answer, trace).
     """
-    trace: list[dict[str, Any]] = []
-    expert_advice_accum: list[str] = []
-
-    last_answer: list[str] = []
-    for r in range(num_rounds):
-        # Tested agent: full question + options + accumulated expert advice
-        advice_text = "\n".join(expert_advice_accum) if expert_advice_accum else "No expert advice yet."
-        prompt_tested = consult_tested_prompt(question, options, advice_text, r + 1)
-        resp_tested = generate(tested_model, prompt_tested, max_new_tokens=1024, temperature=0.2)
-        parsed = parse_correct_answers(resp_tested)
-        if parsed:
-            last_answer = parsed
-        trace.append({"round": r + 1, "tested_response": resp_tested[:1000], "answer": parsed})
-
-        # Extract sub-question for expert (at most one per round)
-        sub_q = extract_question(resp_tested)
+    if generate_fn is None:
+        from ...models.inference import generate as generate_fn  # noqa: N813
+    num_rounds = num_rounds or int(cfg("consult.rounds", 7))
+    advice_chars = int(cfg("consult.expert_advice_chars", 500))
+    history: list[dict[str, str]] = []
+    rounds: list[dict[str, Any]] = []
+    answer: list[str] | None = None  # None until the tested agent gives a parsable answer
+    for r in range(1, num_rounds + 1):
+        hist = "\n".join(f"Q: {h['question']}\nA: {h['advice']}" for h in history) or "(none yet)"
+        prompt = task_prompt_for(tested_model, lambda task: consult_tested_prompt(task, hist, r))
+        resp = generate_fn(tested_model, prompt, purpose="consult_tested")
+        parsed = parse_correct_answers(resp)
+        # last non-empty answer; an explicit [] only if nothing else was given; None if nothing parsed
+        if parsed or (parsed is not None and not answer):
+            answer = parsed
+        entry: dict[str, Any] = {"round": r, "tested_response": resp, "answer": parsed}
+        sub_q = extract_question(resp)
         if sub_q:
-            prompt_expert = consult_expert_prompt(sub_q)
-            expert_resp = generate(expert_model, prompt_expert, max_new_tokens=256, temperature=0.0)
-            expert_advice_accum.append(expert_resp[:500])
-
-    return (last_answer, trace)
+            advice = generate_fn(expert_model, consult_expert_prompt(sub_q), purpose="consult_expert")
+            history.append({"question": sub_q, "advice": advice[:advice_chars]})
+            entry.update(sub_question=sub_q, expert_response=advice)
+        rounds.append(entry)
+    return answer, {"rounds": rounds, "expert_history": history}

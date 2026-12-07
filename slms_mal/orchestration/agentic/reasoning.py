@@ -1,24 +1,36 @@
-"""Single-pass reasoning over evidence -> final answer."""
+"""Reasoning agent: answer from the evidence bundle."""
 from __future__ import annotations
 
-from ...models.inference import generate
-from ...models.parsing import parse_correct_answers
-from ..state import OrchestrationState
-from ..prompts import agentic_reasoning_prompt
+from typing import Callable
 
-def run_reasoning(
-    state: OrchestrationState,
-    model_name: str,
-    question: str,
-    options: list[str],
-) -> OrchestrationState:
-    """Build prompt from evidence, call model, parse answer into state.final_answer."""
-    evidence_text = "\n\n".join(
-        item["snippet"] for item in state.evidence_items[:15]
-    ) or "\n".join(state.report_chunks[:3])
-    prompt = agentic_reasoning_prompt(evidence_text, question, options)
-    raw = generate(model_name, prompt, max_new_tokens=512, temperature=0.0)
-    parsed = parse_correct_answers(raw)
-    state.final_answer = parsed or []
-    state.rationale = raw[:2000]
+from ...config_loader import cfg
+from ...models.parsing import parse_correct_answers
+from ..prompts import agentic_reasoning_prompt
+from ..state import OrchestrationState
+
+
+def evidence_text(state: OrchestrationState, max_items: int | None = None) -> str:
+    max_items = max_items or int(cfg("reasoning.max_evidence_items", 15))
+    items = state.evidence_items[:max_items]
+    if not items:
+        return "(no evidence passed the relevance threshold)"
+    return "\n\n".join(f"[{i + 1}] ({it['source']}, relevance {it['confidence']:.2f})\n{it['snippet']}"
+                       for i, it in enumerate(items))
+
+
+def run_reasoning(state: OrchestrationState, model_name: str, question: str, options: list[str],
+                  *, generate_fn: Callable[..., str] | None = None, fit=None) -> OrchestrationState:
+    """fit(model, purpose, text, build) -> (prompt, info) shrinks the evidence text (lowest-ranked
+    items are at the end) to the model's context; default: slms_mal.benchmark.fit_prompt_for_model."""
+    if generate_fn is None:
+        from ...models.inference import generate as generate_fn  # noqa: N813
+    if fit is None:
+        from ...benchmark import fit_prompt_for_model as fit
+    prompt, info = fit(model_name, "reasoning", evidence_text(state),
+                       lambda ev: agentic_reasoning_prompt(ev, question, options))
+    if info.get("cut"):
+        state.verification["evidence_cut_to_fit"] = info
+    raw = generate_fn(model_name, prompt, purpose="reasoning")
+    state.final_answer = parse_correct_answers(raw)  # None = parsing error
+    state.rationale = raw
     return state

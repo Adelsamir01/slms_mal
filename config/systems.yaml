@@ -1,12 +1,116 @@
-# Orchestration configs
-debate_rounds: 7
-consult_rounds: 7
-evidence_confidence_threshold: 0.3
-evidence_similarity_threshold: 0.5
+# Orchestration settings. Every threshold the code uses is read from here.
+#
+# Values marked [thesis] come from thesis Chapter 4 / the RAID 2026 paper.
 
-# Default model pair for hybrid (paper: Qwen3-4B + Foundation-Sec-8B)
-hybrid_agent_a: Qwen3-4B
-hybrid_agent_b: Foundation-Sec-8B
+seed: 1234                                   # global seed (python, numpy, torch)
 
-# Agentic ablation: with_tools true/false
-agentic_with_tools: true
+# ---------------------------------------------------------------- decoding
+decoding:
+  do_sample: false                           # greedy decoding for all local models
+  temperature: 0.0                           # only used when do_sample is true
+  top_p: 1.0
+  max_new_tokens:
+    solo: 512
+    reasoning: 512
+    debate: 1024
+    consult_tested: 1024
+    consult_expert: 256
+    tool_search: 512
+    ts_guessing: 64
+
+# ---------------------------------------------------------------- report input for single-pass prompts
+# How the detonation report is put into solo / debate / consult prompts.
+report_input:
+  truncate_report: true        # PurpleLlama's own `--truncate-input` reduction (keys kept, hashes
+                               # removed, signature descriptions cut to 50 chars). Off = full report.
+  overflow: left               # what to do when the prompt is longer than the model's context:
+                               #   left   -> keep the start of the report (cut its tail), log it per question
+                               #   error  -> record the question as a parsing error, do not call the model
+  reserve_tokens: 64           # slack kept for chat-template tokens
+
+# ---------------------------------------------------------------- agentic / hybrid evidence collection
+chunking:
+  max_tokens: 512              # [thesis]
+  overlap_tokens: 64           # [thesis]
+  tokenizer: sentence-transformers/all-MiniLM-L6-v2   # tokenizer used to count chunk tokens
+
+enrichment:
+  stix_version: "18.1"         # ATT&CK release (see scripts/fetch_mitre_attack.py)
+  vocabulary_file: null        # Optional path to a tab-separated technique vocabulary.
+                               # When null the vocabulary is derived from ATT&CK technique names
+                               # (see slms_mal/tools/mitre.py:derive_vocabulary).
+  max_descriptions: 20         # cap on appended technique descriptions per report
+  description_chars: 1200      # cap on characters kept per technique description
+
+tool_search:
+  enabled: true
+  max_commands: 5              # commands the tool agent may issue per question
+  timeout_sec: 10
+  max_output_chars: 8000       # cap on stdout kept per command
+  network: deny                # deny -> sandbox-exec (macOS) / unshare -n (Linux); refuse to run otherwise
+  summary_chars: 160           # characters per chunk in the chunk summary shown to the agent
+
+evidence:
+  embedder: sentence-transformers/all-MiniLM-L6-v2   # [thesis]
+  embedder_revision: 1110a243fdf4706b3f48f1d95db1a4f5529b4d41   # HF commit, looked up Dec 2026
+  embedder_max_seq_length: 512 # = chunk size, so a whole 512-token chunk is scored (model default is 256)
+  confidence_threshold: 0.65   # [thesis] keep snippets with tau > 0.65 (strict)
+  max_items: 30                # cap on E_final size, highest tau first
+  empty_bundle: keep_empty     # keep_empty | top_k. Behaviour when no snippet passes 0.65:
+                               # keep_empty passes an empty bundle on (spec-faithful); top_k keeps the
+                               # `empty_bundle_top_k` best snippets and logs that the fallback fired.
+  empty_bundle_top_k: 5
+
+reasoning:
+  max_evidence_items: 15
+
+# ---------------------------------------------------------------- grounding / verifier
+grounding:
+  lambda: 0.55                 # [thesis] S(c, e) >= lambda
+  min_claim_words: 5           # sentences shorter than this are not "substantive claims"
+  agentic_verifier_action: flag   # flag | fallback. Agentic verifier only records support.
+  hybrid_verifier_action: fallback  # [thesis] fall back to the evidence-supported answer
+
+# ---------------------------------------------------------------- debate
+debate:
+  rounds: 7                    # [thesis] headline setting; Fig 4.4 sweeps 1..15
+  sweep_rounds: [1, 3, 5, 7, 10, 12, 15]   # [thesis] x-axis of Fig 4.4
+  history: full                # [thesis] each agent sees the full debate history H_{t-1}
+  independent_first_round: true   # [thesis] round 1 = independent answers
+  early_stop_on_agreement: false  # Off keeps every round, so one 15-round run yields every round count.
+  mitre_on_disagreement: true  # [thesis: "may provide"] inject ATT&CK descriptions after a disagreeing round
+  adjudication: vote           # see slms_mal/orchestration/debate/adjudicate.py
+  history_chars_per_turn: 1500 # characters of each past turn kept in the history
+
+consult:
+  rounds: 7                    # [thesis]
+  psi_min_words: 10            # [thesis] fallback: first interrogative sentence longer than ten words
+  expert_advice_chars: 500
+
+# ---------------------------------------------------------------- default pairings
+hybrid_agent_a: Qwen3-4B       # [thesis]
+hybrid_agent_b: Foundation-Sec-8B   # [thesis]
+representative_slms: [Qwen3-0.6B, Phi-3.5-mini-instruct, Qwen3-4B, Ministral-8B]   # [thesis]
+consult_experts:               # Fig 4.5
+  general: null                # [thesis: unnamed "general LLM"] set before running Fig 4.5
+  cyber_8b: Foundation-Sec-8B  # [thesis]
+  cyber_70b: Llama-Primus-Nemotron-70B   # [thesis]
+debate_matrix_models:          # [thesis] Table C.2 row/column order
+  - Qwen3-0.6B
+  - Llama-3.2-1B
+  - Qwen2.5-1.5B-Instruct
+  - DeepSeek-R1-Distill-Qwen-1.5B
+  - SmolLM2-1.7B
+  - Phi-3.5-mini-instruct
+  - Qwen3-4B
+  - Gemma-3-4B-IT
+  - Qwen2.5-Coder-7B-Instruct
+  - Llama-3.1-8B-Instruct
+  - Ministral-8B
+  - DeepHat-V1-7B
+  - Foundation-Sec-8B
+
+# ---------------------------------------------------------------- statistics
+bootstrap:
+  resamples: 1000              # [thesis]
+  seed: 1234
