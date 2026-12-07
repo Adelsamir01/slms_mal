@@ -2,6 +2,8 @@
 
 Code for *"Small, Free, and Effective: Orchestrating Open-Weight Small Language Models to Outperform Single LLM for Malware Analysis"*, RAID 2026 (Springer LNCS vol. 17160, pp. 61–91).
 
+Re-implemented in December 2026 from the paper's specification; settings in `config/systems.yaml` not marked [thesis] were chosen at that time.
+
 It implements the four orchestration systems (agentic, debate, consult and the hybrid evidence-grounded debate), the experiment harness for the CyberSecEval malware-analysis benchmark, and one script per reported table and figure.
 
 ## Setup
